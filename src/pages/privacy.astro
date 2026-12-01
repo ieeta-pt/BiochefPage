@@ -4,21 +4,22 @@ import PageHero from '../components/PageHero.astro';
 
 const contact = 'jorge.miguel.ferreira.silva@ua.pt';
 const dpo = 'epd@ua.pt';
+const manage = 'https://login.aai.lifescience-ri.eu/oidc/manage';
 const link = 'text-brand-dark underline underline-offset-2 hover:text-brand-800';
 const h2 = 'text-2xl font-medium text-text tracking-tight mt-12 mb-4';
 const p = 'text-base text-text-secondary leading-relaxed mb-4';
 ---
 
-<BaseLayout title="Privacy notice · BioChef" description="Privacy notice for the BioChef Agent (test) LS Login client.">
+<BaseLayout title="Privacy notice · BioChef" description="Privacy notice for the BioChef Agent (test) and BioChef Editor (test) LS Login clients.">
   <PageHero
     kicker="Privacy"
     title="Privacy notice"
-    subtitle="What the BioChef Agent (test) LS Login client receives when you log in, why, and for how long it is kept."
+    subtitle="What the BioChef Agent (test) and BioChef Editor (test) LS Login clients receive when you log in, why, and for how long it is kept."
     crumbs={[{ label: 'Privacy' }]}
     meta={[
-      { label: 'Applies to', value: 'BioChef Agent (test) LS Login client' },
+      { label: 'Applies to', value: 'BioChef Agent (test) and BioChef Editor (test) LS Login clients' },
       { label: 'Data controller', value: 'University of Aveiro (IEETA)' },
-      { label: 'Last updated', value: '16 November 2026' }
+      { label: 'Last updated', value: '1 December 2026' }
     ]}
   />
 
@@ -27,15 +28,15 @@ const p = 'text-base text-text-secondary leading-relaxed mb-4';
       <div class="max-w-3xl">
         <h2 class={h2.replace('mt-12 ', '')}>What this service is</h2>
         <p class={p}>
-          This notice covers only the BioChef Agent (test) LS Login client. It does not cover this
-          website or the BioChef app.
+          This notice covers only the BioChef Agent (test) and BioChef Editor (test) LS Login clients.
+          It does not cover this website or the BioChef app.
         </p>
         <p class={p}>
-          "BioChef Agent (test)" is a research test of the BioChef project (ELIXIR HDTR 2027/28,
-          Work Package 4), run at IEETA, University of Aveiro. It tests whether a software agent that
-          runs inside a Trusted Research Environment can keep a researcher's consent to fetch data the
-          researcher is already approved to use. It is registered only in the LS Login test
-          environment, so only users who have joined that test environment can log in. In practice
+          "BioChef Agent (test)" and "BioChef Editor (test)" are part of a research test of the BioChef
+          project (ELIXIR HDTR 2027/28, Work Package 4), run at IEETA, University of Aveiro. It tests
+          whether a software agent that runs inside a Trusted Research Environment can keep a
+          researcher's consent to fetch data the researcher is already approved to use. Both clients
+          are registered only in the LS Login test environment, so only users who have joined that test environment can log in. In practice
           these are members of the BioChef team, with their own accounts.
         </p>
 
@@ -48,7 +49,7 @@ const p = 'text-base text-text-secondary leading-relaxed mb-4';
         </p>
 
         <h2 class={h2}>What data we receive</h2>
-        <p class={p}>When you log in through LS Login, this service receives only:</p>
+        <p class={p}>When you log in through LS Login, each client receives only:</p>
         <ul class="list-disc pl-6 space-y-2 text-base text-text-secondary leading-relaxed mb-4">
           <li>your LS Login user identifier (the "sub" value);</li>
           <li>
@@ -56,7 +57,7 @@ const p = 'text-base text-text-secondary leading-relaxed mb-4';
             dataset access permissions;
           </li>
           <li>
-            an access token and a refresh token that let the agent ask LS Login for your visas again
+            an access token and a refresh token that let the client ask LS Login for your visas again
             later.
           </li>
         </ul>
@@ -65,7 +66,8 @@ const p = 'text-base text-text-secondary leading-relaxed mb-4';
         <h2 class={h2}>Why we use it</h2>
         <p class={p}>
           Only to test the login and consent mechanism: whether LS Login issues a refresh token to
-          this client, how long it lasts, and whether it changes when used. We do not use the data for
+          these clients, how long it lasts, whether it changes when used, and whether a token issued to
+          one of the two clients can be exchanged for a token for the other. We do not use the data for
           any other purpose, and we do not fetch any research data with it during this test.
         </p>
 
@@ -100,8 +102,10 @@ const p = 'text-base text-text-secondary leading-relaxed mb-4';
           You have the right to access your data, have it rectified or erased, restrict its
           processing, receive it in a portable format, and withdraw your consent at any time. To do
           any of these, write to <a class={link} href={`mailto:${contact}`}>{contact}</a>.
-          You can also revoke this service's access in your LS Login account at any time. You may
-          complain to the Portuguese data protection authority (CNPD).
+          You can also revoke this service's access in your LS Login account at any time. To do so,
+          sign in at <a class={link} href={manage}>{manage}</a>, where you can remove the service from
+          your approved sites and revoke its active tokens. You may complain to the Portuguese data
+          protection authority (CNPD).
         </p>
 
         <h2 class={h2}>LS Login</h2>
