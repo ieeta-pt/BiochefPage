@@ -32,8 +32,8 @@ const stations = [
     name: 'Hub',
     where: 'biochef-hub',
     tone: 'brand',
-    says: 'On a pull request it validates, builds for WebAssembly and Linux, tests both builds and compares them. After merge it publishes and signs.',
-    lines: ['validate · build · test', 'compare wasm and native', 'SBOM · publish · sign', 'attest SBOM · SLSA']
+    says: 'On a pull request it validates, builds for WebAssembly and Linux, tests both builds and reports where their outputs differ. After merge it publishes and signs.',
+    lines: ['validate · build · test', 'diff wasm against native', 'SBOM · publish · sign', 'attest SBOM · SLSA']
   },
   {
     n: '03',

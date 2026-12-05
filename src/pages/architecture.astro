@@ -14,7 +14,7 @@ const checks = [
       'The source is pinned to one commit, or to a release file and its SHA-256. Any change BioChef makes to it is a patch file listed in the recipe, applied by the Hub and recorded.',
       'A library a build script fetches is declared in the recipe with its repository, commit and licence. The Hub checks the checkout matches, and records it, with git submodules and every licence file, in the build evidence and the SBOM.',
       'The build clock is set to the source commit’s time and recorded, so a date stamped into a binary does not change from one build to the next.',
-      'Each operation runs on the example input of its data types, natively and as WebAssembly in Node.js, and the two outputs are compared.'
+      'Each operation runs on the example input of its data types, natively and as WebAssembly in Node.js, and the two outputs are compared. A difference is written to a report; it does not fail the check yet.'
     ]
   },
   {
