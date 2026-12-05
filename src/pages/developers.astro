@@ -76,7 +76,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
             </li>
             <li class="flex items-start gap-3">
               <span class="shrink-0 w-5 h-5 rounded-full bg-tertiary/10 text-tertiary text-[11px] flex items-center justify-center font-semibold">2</span>
-              <span class="leading-snug">(Optional) install Emscripten 3.1.65 and run <code>npm run build-wasm</code> to rebuild the SPA's bundled GTO modules from source. Hub CI uses Emscripten 4.0.18 for new recipes.</span>
+              <span class="leading-snug">No Emscripten needed: the app bundles no WebAssembly of its own and loads every tool, GTO included, from the registry. Each recipe names the Emscripten version it builds with, and Hub CI installs that version.</span>
             </li>
             <li class="flex items-start gap-3">
               <span class="shrink-0 w-5 h-5 rounded-full bg-tertiary/10 text-tertiary text-[11px] flex items-center justify-center font-semibold">3</span>
@@ -130,7 +130,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
           </a>
         </article>
       </div>
-      <p class="mt-8 text-sm text-text-secondary text-center">Running tools next to the data instead? <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 font-medium" href="https://github.com/ieeta-pt/biochef-agent" target="_blank" rel="noreferrer">biochef-agent</a>: <code>./run.sh</code>, configured through <code>example.env</code>.</p>
+      <p class="mt-8 text-sm text-text-secondary text-center">Running tools next to the data instead? <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 font-medium" href="https://github.com/ieeta-pt/biochef-agent" target="_blank" rel="noreferrer">biochef-agent</a>: <code>./run.sh</code>, configured through <code>example.env</code>, with <code>BIOCHEF_PROFILE</code> set to <code>dev</code>, <code>server</code> or <code>tre</code>. The data manager's page starts with <code>./run-ui.sh</code>, or <code>./run-ui.sh --dev</code> for a seeded demo on your own machine.</p>
     </div>
   </section>
 

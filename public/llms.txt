@@ -9,8 +9,9 @@ The marketing/docs site at <https://home.biochef.app/> is what this `llms.txt` i
 ## Pages
 
 - [Why BioChef](https://home.biochef.app/why): The case for a signed, browser-native bioinformatics catalogue. Problem, solution, use cases, and a side-by-side comparison with traditional toolchains.
-- [Architecture](https://home.biochef.app/architecture): The four-station pipeline (recipes → Hub → Registry → browser web app) with deep-dive accordions for each component.
+- [Architecture](https://home.biochef.app/architecture): The four-station pipeline (recipes → Hub → Registry → browser web app) with deep-dive accordions for each component, the checks a tool goes through from source to browser, and what the agent (in development) already does.
 - [Workflows](https://home.biochef.app/workflows): The in-browser DAG editor; example scenarios; snapshot of the tool families currently available.
+- [Tools](https://home.biochef.app/tools): Every tool and operation in the signed catalogue, with versions, data types and which also build natively.
 - [Developers](https://home.biochef.app/developers): Three quickstart paths (author a recipe, run the SPA locally, pull a signed bundle). Code snippets in YAML, Bash, JSON.
 - [Community](https://home.biochef.app/community): Project status, roadmap, team, citation.
 
@@ -26,15 +27,16 @@ The marketing/docs site at <https://home.biochef.app/> is what this `llms.txt` i
 - biochef-recipes (YAML recipes): <https://github.com/ieeta-pt/biochef-recipes>
 - biochef-hub (CI / signing): <https://github.com/ieeta-pt/biochef-hub>
 - biochef-agent (agent mode, in development): <https://github.com/ieeta-pt/biochef-agent>
-- biochef-coordinator (studies, approvals and jobs that agents poll; just started): <https://github.com/ieeta-pt/biochef-coordinator>
+- biochef-coordinator (studies, approvals and jobs that agents poll; API defined, mock answers for now): <https://github.com/ieeta-pt/biochef-coordinator>
 - biochef-infra (every BioChef repository as a git submodule): <https://github.com/ieeta-pt/biochef-infra>
 - This marketing site: <https://github.com/ieeta-pt/BiochefPage>
 
 ## Roadmap (in progress)
 
-- Agent mode: Runtime that executes signed bundles outside the browser, next to the data, with the same provenance guarantees. Working today: optional containerised steps (Apptainer), an optional strict mode that refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, optional bearer-token auth, stoppable runs, live logs, streamed large files and a provenance record per run.
+- Agent mode: Runtime that executes signed bundles outside the browser, next to the data, with the same provenance guarantees. Working today: containerised steps (Apptainer) with no network, a strict mode that refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, bearer-token or GA4GH Passport auth, runs at the GA4GH WES path, an audit trail, a provenance record per run, and a page for a node's data manager where every decision is signed by the node.
 - Workflow aggregation: package multi-step DAGs as first-class signed artifacts in the Registry.
-- Federated learning + server runtimes (GA4GH connectors, WES/TES, MCP gateway, observability) — designed but not yet shipped.
+- Federated studies: biochef-coordinator stores studies, each node's approvals and jobs, which agents fetch by polling; the agent's client for it is in review.
+- Server runtimes: a TES runner and a TES API are in development. Federated learning, htsget/refget connectors, MCP gateway and observability are designed but not yet shipped.
 
 ## Citation
 

@@ -55,7 +55,7 @@ The BioChef web app, a static React/Webpack SPA, runs every published bioinforma
 - DAG editor re-executes downstream steps on parameter change; workflows can be exported and imported as JSON.
 
 ### Practical tips
-- The BioChef SPA's bundled GTO modules are built with Emscripten 3.1.65 (rebuild locally with <code>npm run build-wasm</code>). Hub CI compiles new recipes with Emscripten 4.0.18.
+- The app bundles no WebAssembly of its own: every tool, GTO included, comes from the registry. Each recipe names the Emscripten version it builds with, and Hub CI installs that version.
 - Outputs stream live to the Output panel; inspect intermediate steps without re-running the whole pipeline.
 - The whole app is static. Host it from any CDN or GitHub Pages.
 ```json
