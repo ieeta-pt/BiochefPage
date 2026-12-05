@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero';
-import ArchitecturePreview from '../components/ArchitecturePreview';
+import PipelineDiagram from '../components/PipelineDiagram.astro';
 import PillarCards from '../components/PillarCards';
 import SectionHeader from '../components/SectionHeader.astro';
 import { getCatalogStats } from '../utils/catalog';
@@ -15,18 +15,18 @@ const audiences = [
   {
     who: 'Clinicians and clinical geneticists',
     job: 'Check a patient sample without sending it anywhere.',
-    what: 'Quick checks run in your browser. No install, no upload, no account.',
-    input: 'patient.fasta',
-    steps: ['Fasta Extract'],
-    output: 'result',
+    what: 'Quick checks run in your browser. No install, no upload, no account. Your workflow stays in this browser until you clear it.',
+    input: 'patient.vcf',
+    steps: ['Stats (BCFtools)'],
+    output: 'report',
     agent: true
   },
   {
     who: 'Researchers',
     job: 'Test a workflow on a sample, then run it on the full dataset.',
-    what: 'Export it as one file so a colleague can repeat exactly the same steps.',
-    input: 'reads.fastq',
-    steps: ['minimap2', 'samtools sort', 'samtools stats'],
+    what: 'Export it as one JSON file so a colleague can rebuild the same steps with the same settings.',
+    input: 'reads.fastq + ref.fasta',
+    steps: ['Align (minimap2)', 'Sort (samtools)', 'Stats (samtools)'],
     agent: true
   },
   {
@@ -42,7 +42,7 @@ const audiences = [
 
 <BaseLayout
   title="BioChef · Easy genomics, private by design"
-  description="Test genomic workflows in your browser, then run them where your data lives. Open, signed bioinformatics tools."
+  description="Test genomic workflows in your browser with open, signed bioinformatics tools. Running them where your data lives is in development."
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "BioChef", "url": "https://biochef.app", "applicationCategory": "ScientificApplication", "operatingSystem": "Web browser", "description": "Open-source web application for building and running genomic data analysis workflows in the browser.", "license": "https://www.apache.org/licenses/LICENSE-2.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "codeRepository": "https://github.com/ieeta-pt/biochef-app", "sameAs": ["https://bio.tools/biochef", "https://github.com/ieeta-pt/biochef-app"], "citation": "https://doi.org/10.1186/s12859-026-06431-1", "publisher": {"@type": "Organization", "name": "IEETA, University of Aveiro", "url": "https://www.ieeta.pt"}})} />
 
@@ -50,7 +50,7 @@ const audiences = [
     client:load
     title="Easy genomics"
     titleHighlight="Private by design"
-    subtitle="Test in your browser. Run where your data lives. Open, signed bioinformatics tools, from a quick check on your laptop to a full run next to the data."
+    subtitle="Open, signed bioinformatics tools that run in your browser, with nothing uploaded. Running the same tools next to your data, for full runs, is in development."
     ctaPrimary={{ label: 'Open the app', href: 'https://biochef.app/' }}
     ctaSecondary={{ label: 'GitHub', href: 'https://github.com/ieeta-pt/biochef-app' }}
     demo={{ src: withBase('/video/promo.mp4'), poster: withBase('/video/promo-poster.jpg'), href: withBase('/workflows#workflow-demo') }}
@@ -100,7 +100,7 @@ const audiences = [
       <SectionHeader
         kicker="Platform pillars"
         title="What you get"
-        subtitle="A signed publishing pipeline, a hybrid runtime, and a workflow editor. All open source."
+        subtitle="A signed publishing pipeline, a browser runtime with an agent in development, and a workflow editor. All open source under Apache 2.0."
       />
       <PillarCards
         client:visible
@@ -108,21 +108,21 @@ const audiences = [
           {
             kicker: '01 · Publish',
             title: 'Recipes → Hub → Registry',
-            description: 'Tools are declared as YAML recipes, validated and built by biochef-hub (SBOM, SLSA, cosign), then published as signed bundles to the BioChef Registry.',
+            description: 'Tools are declared as YAML recipes, built and tested by biochef-hub, then signed and published to the BioChef Registry with an SBOM and SLSA provenance.',
             icon: 'compass',
             tone: 'accent'
           },
           {
             kicker: '02 · Run',
             title: 'Browser and agent',
-            description: 'Every tool runs in the browser as WebAssembly, for quick tests on small data. The BioChef agent, in development, runs the same signed tools next to your data.',
+            description: `Every tool runs in the browser as WebAssembly, for quick tests on small data. The BioChef agent, in development, runs the native builds of the same signed tools (${catalog.native} of ${catalog.recipes} tools) next to your data.`,
             icon: 'rocket',
             tone: 'brand'
           },
           {
             kicker: '03 · Compose',
-            title: 'Drag-and-drop DAGs',
-            description: 'A DAG editor chains tools end-to-end. Tools are filtered by data type, parameters re-execute live, and workflows can be exported and shared as JSON.',
+            title: 'Visual workflows',
+            description: 'Chain tools on a canvas. The editor offers only the tools that accept your data, runs a workflow with one click, and exports it as one JSON file.',
             icon: 'workflow',
             tone: 'tertiary'
           }
@@ -146,9 +146,12 @@ const audiences = [
       <SectionHeader
         kicker="System design"
         title="Architecture at a glance"
-        subtitle="A YAML recipe in Git, signed by the Hub CI, served from the BioChef Registry, and run as WebAssembly in your browser."
+        subtitle="A YAML recipe in Git, built and signed by the Hub, served from the BioChef Registry by digest, and run as WebAssembly in your browser."
       />
-      <ArchitecturePreview client:visible />
+      <PipelineDiagram compact />
+      <p class="mt-6 text-center">
+        <a class="text-sm font-medium text-brand-dark underline underline-offset-2 hover:text-brand-800" href={withBase('/architecture')}>See the full anatomy and every check →</a>
+      </p>
     </div>
   </section>
 
@@ -158,7 +161,7 @@ const audiences = [
       <SectionHeader
         kicker="Standards"
         title="Ecosystem fit"
-        subtitle="Built on open standards and designed to integrate with existing infrastructure."
+        subtitle="Open standards today: WebAssembly, OCI registries and Sigstore. The agent, in development, adds GA4GH WES and Passports."
       />
       <div class="card grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
         <article class="p-6 md:p-8">
@@ -211,7 +214,7 @@ const audiences = [
           </div>
           <p class="text-[10px] font-semibold tracking-[0.12em] text-tertiary uppercase mb-2">Provenance</p>
           <h3 class="text-lg font-medium text-text mb-2 tracking-tight">Sigstore cosign</h3>
-          <p class="text-sm text-text-secondary leading-relaxed">Every recipe is built, tested, signed, and an immutable digest is recorded in the signed <code>index.json</code>.</p>
+          <p class="text-sm text-text-secondary leading-relaxed">Every tool is built in CI and signed with cosign, and its digest is recorded in a signed catalogue that the app checks before it loads anything.</p>
         </article>
       </div>
     </div>
@@ -224,7 +227,7 @@ const audiences = [
         <p class="text-[10px] font-semibold tracking-[0.12em] text-brand-dark uppercase mb-3">Try it now</p>
         <h2 class="text-2xl md:text-3xl font-medium text-text mb-3 tracking-tight">Try BioChef in your browser</h2>
         <p class="text-base text-text-secondary max-w-xl mx-auto mb-6 leading-relaxed">
-          Pick a tool, paste a sequence, run it. The whole catalogue is one click away.
+          Pick a tool, paste a sequence or add a file, and run it. The whole catalogue is one click away.
         </p>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
           <a

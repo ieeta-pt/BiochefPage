@@ -17,13 +17,13 @@ const families = [
   { name: 'Alignment & mapping', items: 'minimap2 · lastz · mummer4/nucmer · ssw · ksw2 · edlib', recipes: ['minimap2', 'lastz', 'mummer4', 'ssw', 'ksw2', 'edlib'] },
   { name: 'Read simulation & k-mers', items: 'wgsim · dwgsim · yak', recipes: ['wgsim', 'dwgsim', 'yak'] },
   { name: 'Variants & consensus', items: 'bcftools · ivar · viralconsensus', recipes: ['bcftools', 'ivar', 'viralconsensus'] },
-  { name: 'BAM/SAM & QC', items: 'samtools view/sort/stats · fastp · samblaster', recipes: ['samtools', 'fastp', 'samblaster'] },
+  { name: 'BAM/SAM & QC', items: 'samtools (sort, view, flagstat, coverage, depth, mpileup and more) · fastp · samblaster', recipes: ['samtools', 'fastp', 'samblaster'] },
   { name: 'MSA & phylogenetics', items: 'muscle · kalign · abPOA · trimAl · fasttree · ASTER · tn93', recipes: ['muscle', 'kalign', 'abpoa', 'trimal', 'fasttree', 'aster', 'tn93'] },
-  { name: 'Genome intervals & tracks', items: 'bedtools intersect · cgranges coverage · kentutils', recipes: ['bedtools', 'cgranges', 'kentutils'] },
+  { name: 'Genome intervals & tracks', items: 'bedtools (intersect, merge, sort, coverage and more) · cgranges coverage · kentutils (bigWig, bigBed)', recipes: ['bedtools', 'cgranges', 'kentutils'] },
   { name: 'Assembly, ORFs & methylation', items: 'fermi-lite assemble · prodigal · modbam2bed', recipes: ['fermilite', 'prodigal', 'modbam2bed'] },
   { name: 'Embedding', items: 'bhtsne (t-SNE)', recipes: ['bhtsne'] },
-  { name: 'Sequence toolkits', items: 'seqtk · gffread — subseq · convert · filter', recipes: ['seqtk', 'gffread'] },
-  { name: 'Text, JSON & shell', items: 'gawk · grep · sed · jq · coreutils', recipes: ['gawk', 'grep', 'sed', 'jq', 'coreutils'] }
+  { name: 'Sequence toolkits', items: 'seqtk (subseq, comp, seq and more) · gffread (convert, extract CDS, exons, proteins)', recipes: ['seqtk', 'gffread'] },
+  { name: 'Text and JSON', items: 'gawk · grep · sed · jq · coreutils', recipes: ['gawk', 'grep', 'sed', 'jq', 'coreutils'] }
 ];
 const published = catalog.operationsByRecipe;
 const known = new Set(families.flatMap((f) => f.recipes));
@@ -42,7 +42,7 @@ const familyCards = [
 const steps = [
   {
     title: 'Build',
-    body: 'Drag tools onto the canvas and connect them. Each connection shows the file type it carries.'
+    body: 'Click a tool in the list to add it. A new tool is joined to the selected node when that node has a free output of a type the tool reads; drag between dots to make any other connection. Once data flows, each connection is labelled with the file types it carries.'
   },
   {
     title: 'Test',
@@ -50,7 +50,7 @@ const steps = [
   },
   {
     title: 'Run on the full data',
-    body: 'Export the workflow as one JSON file, then share it or run it where the data is.',
+    body: 'Export the workflow as one JSON file to share it. The file keeps the text files loaded in its inputs, but not binary files such as BAM. Running the same file next to the data, with the BioChef agent, is in development.',
     link: { label: 'Where it can run', href: '#runtime' }
   }
 ];
@@ -62,17 +62,17 @@ const groupedBy = (key) => {
 };
 ---
 
-<BaseLayout title="Workflows · BioChef" description="Build a workflow in your browser, test it on small data, then run it where your data lives.">
+<BaseLayout title="Workflows · BioChef" description="Build a workflow in your browser, test it on small data and export it as one file to share.">
   <PageHero
     kicker="Workflows"
     title="Build workflows"
-    subtitle="Drag tools into a workflow and test it in your browser on small data. Export it as one file, ready to run where your data lives."
+    subtitle="Add tools to a workflow and test it in your browser on small data. Export it as one file to share it."
     crumbs={[{ label: 'Workflows' }]}
     meta={[
-      { label: 'Editor', value: 'Drag-and-drop DAG with type filtering' },
+      { label: 'Editor', value: 'Visual editor that offers only the tools that accept your data' },
       { label: 'Runtime', value: 'Browser today · agent in development' },
       { label: 'Formats', value: 'FASTA · FASTQ · BAM · CRAM · VCF · GFF · BED · JSON · …' },
-      { label: 'Sharing', value: 'One workflow file (JSON)' }
+      { label: 'Sharing', value: 'One workflow file (JSON), text inputs included' }
     ]}
   />
 
@@ -174,7 +174,7 @@ const groupedBy = (key) => {
       ))}
 
       <p class="mt-10 text-text-secondary">
-        Teaching a class? Each tutorial includes its data and a finished workflow file, so students can import it and catch up at any step.
+        Teaching a class? Each tutorial includes its data, the finished workflow and the exercise solution as files, so a student who falls behind can import the finished workflow and carry on.
       </p>
     </div>
   </section>
@@ -213,7 +213,7 @@ const groupedBy = (key) => {
       </div>
 
       <p class="text-center text-xs text-text-tertiary mt-8">
-        Badges count recipes per family (GTO counts operations); {catalog.operations} operations in all. New recipes are added by the community. Workflows pipe {catalog.types.length ? `${catalog.types.length} data types` : 'FASTA, FASTQ, BAM, SAM, CRAM, VCF, BCF, BED, GFF, JSON, LIST and more'} between tools.
+        Badges count recipes per family (GTO counts operations); {catalog.operations} operations in all. Anyone can propose a new recipe in the <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://github.com/ieeta-pt/biochef-recipes" target="_blank" rel="noreferrer">biochef-recipes</a> repository. Workflows pipe {catalog.types.length ? `${catalog.types.length} data types` : 'FASTA, FASTQ, BAM, SAM, CRAM, VCF, BCF, BED, GFF, JSON, LIST and more'} between tools.
         <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 ml-1" href={withBase('/tools')}>See every tool and operation →</a>
       </p>
     </div>
@@ -228,12 +228,12 @@ const groupedBy = (key) => {
           <p class="text-[10px] font-semibold tracking-[0.12em] text-brand-dark uppercase mb-3">Live</p>
           <h3 class="text-xl md:text-2xl font-medium text-text tracking-tight">In your browser</h3>
           <p class="mt-3 text-text-secondary leading-relaxed">For building and testing. Tools run client-side as WebAssembly on small data, with nothing to install and nothing uploaded.</p>
-          <p class="mt-5 font-mono text-xs text-text-tertiary">Emscripten · biowasm · signed digest from the registry</p>
+          <p class="mt-5 font-mono text-xs text-text-tertiary">Built with Emscripten · each tool checked against its signed digest in the registry</p>
         </article>
         <article class="bg-surface p-7 md:p-9">
           <p class="text-[10px] font-semibold tracking-[0.12em] text-accent-800 uppercase mb-3">In development</p>
           <h3 class="text-xl md:text-2xl font-medium text-text tracking-tight">Next to your data</h3>
-          <p class="mt-3 text-text-secondary leading-relaxed">For full runs. The BioChef agent runs the same signed tools on your workstation, a server or a secure environment, so large or sensitive data never has to move.</p>
+          <p class="mt-3 text-text-secondary leading-relaxed">For full runs. The BioChef agent, in development, takes the same workflow file and runs it on a server next to the data with the tools from the registry, so the data does not have to move.</p>
           <p class="mt-5 font-mono text-xs text-text-tertiary">
             <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://github.com/ieeta-pt/biochef-agent" target="_blank" rel="noreferrer">ieeta-pt/biochef-agent</a>
           </p>

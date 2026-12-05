@@ -6,12 +6,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from './PageHero.astro';
 
-interface Image { name: string; alt: string }
+// earlier: the image was recorded with tool versions older than the numbers on the page.
+interface Image { name: string; alt: string; earlier?: boolean }
 interface Download { label: string; file: string; primary?: boolean }
 interface Step { title: string; body: string; image?: Image }
 interface Extra { title: string; body: string; code?: string; image?: Image; downloads?: Download[] }
 interface Tool { name: string; role: string; url: string }
-interface Video { file: string; poster: string; length: string }
+interface Video { file: string; poster: string; length: string; earlier?: boolean }
 
 interface Props {
   slug: string;
@@ -41,6 +42,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
 const img = (name: string) => withBase(`/img/workflows/tutorials/${p.slug}/${name}.webp`);
 const file = (name: string) => withBase(`/workflows/tutorials/${p.slug}/${name}`);
+const EARLIER = 'Recorded in October 2026 with earlier tool versions; the numbers on this page are from the current versions.';
 
 const ld = {
   '@context': 'https://schema.org',
@@ -119,10 +121,11 @@ const ld = {
       {p.video && (
         <figure class="mb-14">
           <h2 class="text-2xl font-medium text-text tracking-tight">Watch it first</h2>
-          <p class="mt-2 text-text-secondary leading-relaxed">The whole tutorial in {p.video.length}, recorded in the live app. The run is sped up.</p>
+          <p class="mt-2 text-text-secondary leading-relaxed">The whole tutorial in {p.video.length}, recorded in the app in October 2026. The run is sped up.</p>
           <div class="mt-5 rounded-xl overflow-hidden border border-border shadow-card bg-black aspect-video">
             <video class="block w-full h-full" src={withBase(`/video/tutorials/${p.video.file}`)} poster={withBase(`/video/tutorials/${p.video.poster}`)} controls playsinline preload="none"></video>
           </div>
+          {p.video.earlier && <figcaption class="mt-3 text-xs text-text-tertiary leading-relaxed">{EARLIER}</figcaption>}
         </figure>
       )}
       <h2 class="text-3xl font-medium text-text tracking-tight">Steps</h2>
@@ -141,6 +144,7 @@ const ld = {
                 <div class="rounded-xl overflow-hidden border border-border bg-surface shadow-card">
                   <a href={img(step.image.name)} target="_blank" rel="noreferrer"><img src={img(step.image.name)} alt={step.image.alt} width="1200" height="750" loading="lazy" decoding="async" class="block w-full h-auto" /></a>
                 </div>
+                {step.image.earlier && <figcaption class="mt-3 text-xs text-text-tertiary leading-relaxed">{EARLIER}</figcaption>}
               </figure>
             )}
           </li>
@@ -169,6 +173,7 @@ const ld = {
               <div class="rounded-xl overflow-hidden border border-border bg-surface shadow-card">
                 <a href={img(x.image.name)} target="_blank" rel="noreferrer"><img src={img(x.image.name)} alt={x.image.alt} width="1200" height="750" loading="lazy" decoding="async" class="block w-full h-auto" /></a>
               </div>
+              {x.image.earlier && <figcaption class="mt-3 text-xs text-text-tertiary leading-relaxed">{EARLIER}</figcaption>}
             </figure>
           )}
           {x.downloads && (
@@ -192,6 +197,7 @@ const ld = {
               <div class="rounded-xl overflow-hidden border border-border bg-surface">
                 <a href={img(p.exercise.image.name)} target="_blank" rel="noreferrer"><img src={img(p.exercise.image.name)} alt={p.exercise.image.alt} width="1200" height="750" loading="lazy" decoding="async" class="block w-full h-auto" /></a>
               </div>
+              {p.exercise.image.earlier && <figcaption class="mt-3 text-xs text-text-tertiary leading-relaxed">{EARLIER}</figcaption>}
             </figure>
           )}
           <div class="mt-4">

@@ -2,17 +2,18 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Hands-on tutorial. Every step, screenshot and expected result was checked in
-// the live app (biochef.app) with the files in public/tutorials/map-reads.
+// Hands-on tutorial. Expected results re-run on 2026-12-05 with the catalogue
+// builds (minimap2 2.22-bc.1, samtools 1.21-bc.1) and the files in
+// public/workflows/tutorials/map-reads.
 const steps = [
   {
     title: 'Open the Workflow Builder',
-    body: 'Go to <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a> and choose <strong>Workflow Builder</strong> in the top bar. If a short tour opens, close it. The canvas starts with one <strong>Input</strong> node.'
+    body: 'Go to <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a> and choose <strong>Workflow Builder</strong> in the top bar. On a first visit the canvas holds one <strong>Input</strong> node. The editor keeps your workflow in this browser between visits, so if an earlier one comes back, click <strong>Clear Workflow</strong> to start again.'
   },
   {
     title: 'Load the two files',
-    body: 'In the right-hand panel, open <strong>File manager</strong> and upload <code>phix174.fasta</code> and <code>reads.fastq</code>. They are read by your browser; nothing is sent to a server.',
-    image: { name: '01-upload', alt: 'The File manager panel listing reads.fastq and phix174.fasta after upload.' }
+    body: 'In the right-hand panel, open the <strong>File Manager</strong> tab, click <strong>Upload Files</strong> and choose <code>phix174.fasta</code> and <code>reads.fastq</code>. They are read by your browser; nothing is sent to a server.',
+    image: { name: '01-upload', alt: 'The File Manager panel listing reads.fastq and phix174.fasta after upload.' }
   },
   {
     title: 'Give the reads to the Input node',
@@ -21,12 +22,12 @@ const steps = [
   },
   {
     title: 'Add the aligner',
-    body: 'Type <code>minimap</code> in <strong>Search Operations</strong> and click <strong>Align (minimap2)</strong>. A new node appears with two inputs, <em>ref</em> and <em>reads</em>. Drag from the dot under the Input node to the <em>reads</em> dot.',
+    body: 'Type <code>minimap</code> in <strong>Search Operations</strong> and click <strong>Align (minimap2)</strong>. A new node appears with two inputs, <em>ref</em> and <em>reads</em>. When you add a tool, BioChef connects the selected node to it by itself if that node has a free output that fits the tool’s first input. Here the first input is <em>ref</em>, which does not take reads, so connect them yourself: drag from the dot under the Input node to the <em>reads</em> dot.',
     image: { name: '03-align-reads', alt: 'Input node connected to the reads input of the Align (minimap2) node by a line labelled FASTQ.' }
   },
   {
     title: 'Add the reference',
-    body: 'Click <strong>Add input node</strong>, select the new node and tick <code>phix174.fasta</code>. Connect it to the <em>ref</em> dot. Each connection is labelled with the file type it carries: FASTA for the reference, FASTQ for the reads.',
+    body: 'Click <strong>Add Input Node</strong>. The new node is selected; tick <code>phix174.fasta</code> for it and drag from its dot to the <em>ref</em> dot. Each connection is labelled with the file type it carries: FASTA for the reference, FASTQ for the reads.',
     image: { name: '04-reference', alt: 'Two Input nodes connected to Align (minimap2): FASTA into ref and FASTQ into reads.' }
   },
   {
@@ -36,12 +37,12 @@ const steps = [
   },
   {
     title: 'Sort and summarise the alignments',
-    body: 'With the Align node selected, search <code>sort</code> and add <strong>Sort (samtools)</strong>; connect Align to its <em>in</em> dot. Then add <strong>Flagstat (samtools)</strong> and connect Sort to it. Finally click <strong>Add output node</strong> and connect Flagstat to the Output.',
-    image: { name: '06-workflow', alt: 'The finished workflow: two inputs, Align (minimap2), Sort (samtools), Flagstat (samtools) and Output, with connections labelled FASTA, FASTQ, SAM, BAM and TEXT.' }
+    body: 'With the Align node selected, search <code>sort</code> and add <strong>Sort (samtools)</strong>: it is connected to Align by itself, and it is now the selected node. Add <strong>Flagstat (samtools)</strong> the same way; it attaches to Sort. Finally click <strong>Add Output Node</strong>; it attaches to Flagstat.',
+    image: { name: '06-workflow', alt: 'The finished workflow: two inputs, Align (minimap2), Sort (samtools), Flagstat (samtools) and Output.' }
   },
   {
     title: 'Run it and read the result',
-    body: 'First click an empty part of the canvas so that no node is selected: with the Output node selected, the run currently stops after minimap2. Then click the green <strong>▶</strong> button at the top left of the workflow. It takes a few seconds. Click the <strong>Output</strong> node to see the flagstat report.',
+    body: 'Click the <strong>▶</strong> button at the top left of the workflow’s box. It takes a few seconds. Click the <strong>Output</strong> node to see the flagstat report. To keep a result, click the save icon (<strong>Save Output</strong>) under it.',
     image: { name: '07-result', alt: 'The Output panel showing samtools flagstat: 400 reads in total, 380 mapped (95.00%).' }
   }
 ];
@@ -65,7 +66,7 @@ const steps = [
   ]}
   data='The genome of bacteriophage PhiX174 (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001422.1" target="_blank" rel="noreferrer">NC_001422.1</a>, 5,386 bp) and 400 simulated 150 bp reads: 380 copied from the genome with about 0.5% errors, and 20 random reads that should not map.'
   downloads={[
-    { label: 'Download phix174.fasta (5 KB)', file: 'phix174.fasta', primary: true },
+    { label: 'Download phix174.fasta (6 KB)', file: 'phix174.fasta', primary: true },
     { label: 'Download reads.fastq (126 KB)', file: 'reads.fastq' }
   ]}
   tools={[TOOLS.minimap2, TOOLS.samtools]}
@@ -78,18 +79,18 @@ const steps = [
   extras={[
     {
       title: 'Look under the hood',
-      body: 'The small <strong>ⓘ</strong> on a node opens the tool’s own log. For minimap2 it shows the version (2.22-r1101), how many reads were mapped and the exact command that ran: the same tool you would run on a server, compiled to WebAssembly.',
+      body: 'After a run, hover the small <strong>ⓘ</strong> under a node to see the tool’s own log. For minimap2 it shows the version (2.22-r1101), how many reads were mapped and the exact command that ran: the same tool you would run on a server, compiled to WebAssembly.',
       image: { name: '08-log', alt: 'The log of Align (minimap2): index statistics, 400 sequences mapped, version 2.22-r1101 and the command line.' }
     },
     {
       title: 'Save and share the workflow',
-      body: 'Click <strong>Export workflow</strong> to download it as one JSON file, and <strong>Import workflow</strong> to open it again, on any computer. The file also contains the data loaded in its Input nodes, so do not share it as it is if those files are sensitive. Short on time? Import the finished workflow, data included, and press ▶.',
+      body: 'Click <strong>Export Workflow</strong> to download it as one JSON file, and <strong>Import Workflow</strong> to open it again, on any computer. The file also contains the text files loaded in its Input nodes (binary files such as BAM are left out), so do not share it as it is if those files are sensitive. Short on time? Import the finished workflow, data included, and press ▶.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'map-reads-workflow.json' }]
     }
   ]}
   exercise={{
     title: 'Exercise: how much of the genome is covered?',
-    body: 'Select the Sort node and add <strong>Coverage (samtools)</strong>. Connect Sort to it, add a second Output node and run again. You should get one line for NC_001422.1 with <strong>380</strong> reads, <strong>99.16%</strong> of the genome covered and a mean depth of about <strong>10.6</strong>.',
+    body: 'Select the Sort node and add <strong>Coverage (samtools)</strong>. Sort’s output already feeds Flagstat, so this time connect Sort to Coverage yourself. With Coverage selected, click <strong>Add Output Node</strong> and run again. You should get one line for NC_001422.1 with <strong>380</strong> reads, <strong>99.16%</strong> of the genome covered and a mean depth of about <strong>10.6</strong>.',
     image: { name: '09-exercise', alt: 'The workflow with a second branch: Sort feeds both Flagstat and Coverage (samtools); the coverage output shows 380 reads and 99.1645% coverage.' },
     solution: { label: 'Download the solution workflow (JSON)', file: 'map-reads-solution.json' }
   }}

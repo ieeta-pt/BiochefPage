@@ -2,29 +2,29 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Checked in the live app (biochef.app): an amplicon run with one amplicon
-// missing; samtools and gawk report exactly the three low-coverage regions.
+// Re-run on 2026-12-05 with the catalogue builds (minimap2 2.22-bc.1, samtools
+// 1.21-bc.1, gawk 5.4.1-bc.1): an amplicon run with one amplicon missing;
+// samtools and gawk report exactly the three low-coverage regions.
 const steps = [
   {
     title: 'Load the reads',
-    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In <strong>File manager</strong>, upload <code>run2-reads.fastq</code> and <code>phix174.fasta</code>, and tick the reads for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
+    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In the <strong>File Manager</strong> tab, upload <code>run2-reads.fastq</code> and <code>phix174.fasta</code>, and tick the reads for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
   },
   {
     title: 'Map and sort',
-    body: 'Add <strong>Align (minimap2)</strong> with the reads in <em>reads</em> and a second Input with <code>phix174.fasta</code> in <em>ref</em>, switch on <strong>sam_output</strong>, then add <strong>Sort (samtools)</strong>.'
+    body: 'With the reads Input selected, add <strong>Align (minimap2)</strong> and drag from the reads to its <em>reads</em> dot. Click <strong>Add Input Node</strong>, tick <code>phix174.fasta</code> for it and connect it to <em>ref</em>. Click Align, switch on <strong>sam_output</strong>, then add <strong>Sort (samtools)</strong>; it attaches to Align by itself.'
   },
   {
     title: 'Get the overall coverage',
-    body: 'Select Sort and add <strong>Coverage (samtools)</strong> with an Output. It gives one summary line per sequence: reads, bases covered, percentage covered and mean depth.'
+    body: 'With Sort selected, add <strong>Coverage (samtools)</strong>; it attaches to Sort by itself. Click <strong>Add Output Node</strong>. Coverage gives one summary line per sequence: reads, bases covered, percentage covered and mean depth.'
   },
   {
     title: 'Get the depth at every position',
-    body: 'Select Sort again and add <strong>Depth (samtools)</strong>. Switch on <strong>all_positions</strong> so that positions with no reads are listed too, with depth 0. The output has one line per position: sequence name, position, depth.'
+    body: 'Select Sort again and add <strong>Depth (samtools)</strong>. Sort’s output already feeds Coverage, so drag from Sort to Depth yourself. Switch on <strong>all_positions</strong> so that positions with no reads are listed too, with depth 0. The output has one line per position: sequence name, position, depth.'
   },
   {
     title: 'List the low-coverage regions',
-    body: 'After Depth, add <strong>Script (gawk)</strong> and, in its required <strong>program</strong> field, paste:<br><code>$3 &lt; 10 { if (!s) s = $2; e = $2; next } s { print $1, s, e; s = 0 } END { if (s) print $1, s, e }</code><br>For each run of positions with depth below 10, it prints where the run starts and ends. Add an Output and press <strong>▶</strong>.',
-    image: { name: '02-gawk', alt: 'Script (gawk) settings with the program that reports runs of positions with depth below 10.' }
+    body: 'With Depth selected, add <strong>Script (gawk)</strong> and, in its required <strong>program</strong> field, paste:<br><code>$3 &lt; 10 { if (!s) s = $2; e = $2; next } s { print $1, s, e; s = 0 } END { if (s) print $1, s, e }</code><br>For each run of positions with depth below 10, it prints where the run starts and ends. Script attaches to Depth by itself. Click <strong>Add Output Node</strong> and press <strong>▶</strong>.'
   },
   {
     title: 'Read both results',
@@ -51,11 +51,11 @@ const steps = [
     'Spot an amplicon that failed'
   ]}
   tools={[TOOLS.minimap2, TOOLS.samtools, TOOLS.gawk]}
-  video={{ file: 'coverage.mp4', poster: 'coverage-poster.jpg', length: 'under 3 minutes' }}
+  video={{ file: 'coverage.mp4', poster: 'coverage-poster.jpg', length: 'under 3 minutes', earlier: true }}
   data='A simulated amplicon run over bacteriophage PhiX174 (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001422.1" target="_blank" rel="noreferrer">NC_001422.1</a>): 1,000 reads of 150 bp from 25 of the 26 amplicons used in the <a href="/workflows/tutorials/amplicon/">amplicon tutorial</a>. Amplicon 12 (positions 2251–2500) failed, as happens in real runs, and you will find where.'
   downloads={[
     { label: 'Download run2-reads.fastq (321 KB)', file: 'run2-reads.fastq', primary: true },
-    { label: 'Download phix174.fasta (5 KB)', file: 'phix174.fasta' }
+    { label: 'Download phix174.fasta (6 KB)', file: 'phix174.fasta' }
   ]}
   steps={steps}
   expected={{
@@ -65,7 +65,7 @@ const steps = [
   extras={[
     {
       title: 'Use the finished workflow',
-      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the data loaded in its Input nodes.',
+      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the text files loaded in its Input nodes.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'coverage-workflow.json' }]
     }
   ]}
