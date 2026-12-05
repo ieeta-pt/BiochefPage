@@ -12,11 +12,10 @@ const roadmap = [
   { id: 'spa', label: 'Web app', status: 'done', description: `Live at biochef.app: ${catalog.recipes} tools running as WebAssembly in the browser, a workflow editor, and workflows exported and shared as one file.` },
   { id: 'hub', label: 'Hub CI and signed registry', status: 'done', description: 'Every tool is built, tested, signed and published with its SBOM and SLSA provenance, and the registry is checked against the signed catalogue every hour.' },
   { id: 'recipes', label: 'More tools', status: 'in-progress', description: `${catalog.recipes} tools today, ${catalog.native} of them also built natively for the agent, many from their authors' own source.` },
-  { id: 'agent', label: 'Agent: runs next to the data', status: 'in-progress', description: 'Runs the same signed tools in containers with no network, with a page where a node’s data manager signs every decision. Podman and Singularity runners are in development.' },
+  { id: 'agent', label: 'Agent: runs next to the data', status: 'in-progress', description: 'Runs the native builds of the same signed tools; on a server or in a secure environment, each step in an Apptainer container with no network. A node’s data manager approves studies and releases outputs on a page of their own, and the node signs every decision. Podman and Singularity runners are in development.' },
   { id: 'ga4gh', label: 'GA4GH standards in the agent', status: 'in-progress', description: 'WES and Passports work today; fetching data by DRS URI is in review.' },
-  { id: 'federation', label: 'Studies across several nodes', status: 'in-progress', description: 'A coordinator holds studies, approvals and jobs, and relays signed, encrypted documents it cannot read. Its API is defined, with mock answers for now.' },
-  { id: 'aggregation', label: 'Workflows as signed artifacts', status: 'planned', description: 'Publish a whole workflow to the registry, signed like a single tool.' },
-  { id: 'fl', label: 'TES, federated learning and more', status: 'planned', description: 'A TES runner and a TES API are in development. Federated learning, htsget and refget, an MCP gateway and observability are designed, not built.' }
+  { id: 'federation', label: 'Studies across several nodes', status: 'in-progress', description: 'A coordinator will hold studies, approvals and jobs, and relay signed, encrypted documents it cannot read. Its API is defined and answers with example data for now; the agent’s client for it, and reading controlled-access data from an archive, are in review.' },
+  { id: 'next', label: 'TES, htsget and federated learning', status: 'planned', description: 'A TES runner and a TES API are in development. Reading data over htsget, and federated learning across nodes, are planned.' }
 ];
 
 const repos = [
@@ -25,7 +24,7 @@ const repos = [
   { name: 'biochef-hub', what: 'Builds, tests, signs and publishes the recipes.' },
   { name: 'biochef-agent', what: 'Runs workflows next to the data. In development.' },
   { name: 'biochef-coordinator', what: 'Studies, approvals and jobs across nodes. In development.' },
-  { name: 'biochef-infra', what: 'Every repository in one place, the system docs and the contributing rules.' },
+  { name: 'biochef-infra', what: 'The BioChef repositories as submodules, the system docs and the contributing rules.' },
   { name: 'BiochefPage', what: 'This site.' }
 ];
 
@@ -47,7 +46,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
   />
 
   <!-- Roadmap -->
-  <section class="section">
+  <section class="section scroll-mt-24" id="roadmap">
     <div class="container-main">
       <SectionHeader
         kicker="Roadmap"
@@ -82,7 +81,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
             kicker: 'Project leadership',
             members: [
               { initials: 'JS', name: 'Jorge Miguel Silva', role: 'Project lead · IEETA', tone: 'accent', active: false, url: 'https://jorgemfs.com', photo: '/img/team/jorge-miguel-silva.webp' },
-              { initials: 'JO', name: 'José Luis Oliveira', role: 'Supervisor · IEETA', tone: 'accent', active: false, photo: '/img/team/jose-luis-oliveira.webp' }
+              { initials: 'JO', name: 'José Luís Oliveira', role: 'Supervisor · IEETA', tone: 'accent', active: false, photo: '/img/team/jose-luis-oliveira.webp' }
             ]
           },
           {
@@ -186,14 +185,14 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
         <p class="text-sm text-text-secondary mb-4 leading-relaxed">
           Rosa, J., Andrade, J., Silva, J. M., &amp; Oliveira, J. L. (2026).
           <strong>Biochef: a client-side WebAssembly-based workflow builder for genomic data analysis.</strong>
-          <em>BMC Bioinformatics.</em> DOI:
+          <em>BMC Bioinformatics</em> 27, 103. DOI:
           <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 font-medium" href="https://doi.org/10.1186/s12859-026-06431-1" target="_blank" rel="noreferrer">10.1186/s12859-026-06431-1</a>
         </p>
         <div class="flex flex-wrap gap-3">
           <a class="btn btn-primary text-sm" href="https://doi.org/10.1186/s12859-026-06431-1" target="_blank" rel="noreferrer">Read on BMC Bioinformatics</a>
           <a class="btn btn-secondary text-sm" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC-BY 4.0</a>
         </div>
-        <p class="mt-4 text-xs text-text-tertiary">Open access. BioChef code is released under the Apache License 2.0. Registered in bio.tools as <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://bio.tools/biochef" target="_blank" rel="noreferrer">biotools:biochef</a>.</p>
+        <p class="mt-4 text-xs text-text-tertiary">Open access. BioChef code is released under the Apache License 2.0. Citation metadata is in <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://github.com/ieeta-pt/biochef-app/blob/master/CITATION.cff" target="_blank" rel="noreferrer">CITATION.cff</a>. Registered in bio.tools as <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://bio.tools/biochef" target="_blank" rel="noreferrer">biotools:biochef</a>.</p>
       </article>
 
       <p class="mt-6 max-w-3xl mx-auto text-xs text-text-tertiary leading-relaxed text-center">Funding: BioChef is Work Package 4 of the ELIXIR Commissioned Service on Human Data and Translational Research (HDTR) 2027/28, after HDTR 2024 (WP6, Fed-A-Crate). Also supported by BioData.pt | ELIXIR Portugal, the IEETA strategic project Browser-First Federated Genomics Toolkit, FCT (<a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://doi.org/10.54499/UID/PRR/00127/2025" target="_blank" rel="noreferrer">UID/PRR/00127/2025</a>, <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://doi.org/10.54499/2023.14342.CPCA.A1" target="_blank" rel="noreferrer">2023.14342.CPCA.A1</a>) and the European Commission (Genomic Data Infrastructure, grant 101081813).</p>
@@ -206,7 +205,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
       <SectionHeader
         kicker="Get involved"
         title="Join the project"
-        subtitle="Everything happens on GitHub: open an issue, start a discussion, or send a pull request."
+        subtitle="Everything happens on GitHub: open an issue or send a pull request."
       />
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-5xl mx-auto">
@@ -224,7 +223,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
       </div>
 
       <p class="mt-8 text-center text-sm text-text-secondary">
-        The rules for every repository are in
+        The rules for the BioChef repositories are in
         <a class="text-brand-dark underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-infra/blob/master/CONTRIBUTING.md" target="_blank" rel="noreferrer">CONTRIBUTING.md</a>.
         Missing a tool? <a class="text-brand-dark underline underline-offset-2" href={withBase('/developers')}>Write a recipe for it</a>.
       </p>

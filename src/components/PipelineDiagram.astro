@@ -1,0 +1,248 @@
+---
+// The path a tool takes, drawn from the real catalogue: one operation
+// (wgsim.simulate) with the version, digest and files the registry serves for it
+// when the site is built. Nothing here is an illustrative placeholder.
+import { getCatalogStats } from '../utils/catalog';
+
+interface Props {
+  /** Compact: no file lists, for the home page. */
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const catalog = await getCatalogStats();
+const OP = 'wgsim.simulate';
+const tool = catalog.tools.find((t) => t.operations.some((o) => o.id === OP));
+const op = tool?.operations.find((o) => o.id === OP);
+const version = tool?.version ?? '0.3.1-bc.1';
+const digest = op?.digestReference?.split('@')[1];
+const shortDigest = digest ? `${digest.slice(0, 19)}…` : 'sha256:…';
+
+const stations = [
+  {
+    n: '01',
+    name: 'Recipe',
+    where: 'biochef-recipes',
+    tone: 'accent',
+    says: 'A YAML file says where the source is, how to build it, and what each operation reads and writes.',
+    lines: ['wgsim/biochef.yaml', `version ${version}`, 'source commit a12da33', 'builds: wasm, native']
+  },
+  {
+    n: '02',
+    name: 'Hub',
+    where: 'biochef-hub',
+    tone: 'brand',
+    says: 'On a pull request it validates, builds for WebAssembly and Linux, tests both builds and reports where their outputs differ. After merge it publishes and signs.',
+    lines: ['validate · build · test', 'diff wasm against native', 'SBOM · publish · sign', 'attest SBOM · SLSA']
+  },
+  {
+    n: '03',
+    name: 'Registry',
+    where: 'registry.biochef.app',
+    tone: 'deep',
+    says: 'Each operation is stored once, under the digest of its content, and listed in a signed catalogue.',
+    lines: [OP, `@${shortDigest}`, 'bundle.json · wgsim.wasm', 'wgsim.js · wgsim (native)', 'LICENSE · evidence · SBOM']
+  },
+  {
+    n: '04',
+    name: 'Your browser',
+    where: 'the BioChef web app',
+    tone: 'blue',
+    says: 'The app checks the catalogue signature, fetches the tool by digest, checks every file and runs it as WebAssembly.',
+    lines: ['catalogue signature ✓', 'SHA-256 of every file ✓', 'one Web Worker per step', 'nothing uploaded']
+  }
+];
+const arrows = ['push', 'publish', 'fetch by digest'];
+---
+
+<figure class:list={['pipeline', { compact }]} aria-label={`How a tool reaches your browser, shown with ${OP} ${version}: recipe in biochef-recipes, built, tested and signed by biochef-hub, stored by digest in registry.biochef.app, then checked and run as WebAssembly in the BioChef web app.`}>
+  <ol class="stations">
+    {stations.map((s, i) => (
+      <>
+        <li class={`station tone-${s.tone}`} style={`--i:${i}`}>
+          <p class="st-kicker">{s.n} · {s.where}</p>
+          <h3 class="st-name">{s.name}</h3>
+          <p class="st-says">{s.says}</p>
+          {!compact && (
+            <ul class="st-lines" aria-label={`${s.name}, for ${OP}`}>
+              {s.lines.map((l) => <li>{l}</li>)}
+            </ul>
+          )}
+        </li>
+        {i < arrows.length && (
+          <li class="arrow" aria-hidden="true" style={`--i:${i}`}>
+            <span class="arrow-line"><span class="pulse"></span></span>
+            <span class="arrow-label">{arrows[i]}</span>
+          </li>
+        )}
+      </>
+    ))}
+  </ol>
+  {!compact && (
+    <figcaption class="agent-lane">
+      <span class="agent-tag">In development</span>
+      The BioChef agent pulls the native build of the same operation, by the same digest, and runs it next to the data.
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .pipeline {
+    --c-accent: var(--color-accent-800);
+    --c-brand: var(--color-brand-dark);
+    --c-deep: var(--color-brand-800);
+    --c-blue: var(--color-tertiary);
+    margin: 0;
+  }
+  .stations {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .stations {
+      grid-template-columns: 1fr 4.5rem 1fr 4.5rem 1fr 4.5rem 1fr;
+      align-items: stretch;
+      gap: 0;
+    }
+  }
+  .station {
+    --c: var(--c-brand);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--c);
+    border-radius: 0.75rem;
+    padding: 1rem 1.1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .tone-accent { --c: var(--c-accent); }
+  .tone-brand { --c: var(--c-brand); }
+  .tone-deep { --c: var(--c-deep); }
+  .tone-blue { --c: var(--c-blue); }
+  .st-kicker {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c);
+    margin: 0 0 0.35rem;
+    overflow-wrap: anywhere;
+  }
+  .st-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 0.4rem;
+    letter-spacing: -0.01em;
+  }
+  .st-says {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+  .st-lines {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0.6rem 0.7rem;
+    background: var(--color-background);
+    border-radius: 0.5rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+    margin-top: auto;
+  }
+  .st-says + .st-lines { margin-top: 0.85rem; }
+  .st-lines li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arrow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    color: var(--color-text-tertiary);
+  }
+  .arrow-line {
+    position: relative;
+    width: 2px;
+    height: 1.5rem;
+    background: var(--color-border);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .arrow-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .pulse {
+    position: absolute;
+    left: 0;
+    top: -40%;
+    width: 100%;
+    height: 40%;
+    background: var(--color-brand);
+    border-radius: 2px;
+    animation: flow-v 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.8s);
+  }
+  @media (min-width: 900px) {
+    .arrow {
+      flex-direction: column;
+      padding: 0;
+    }
+    .arrow-line {
+      width: 100%;
+      height: 2px;
+    }
+    .arrow-label {
+      text-align: center;
+      line-height: 1.3;
+    }
+    .pulse {
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      animation-name: flow-h;
+    }
+  }
+  @keyframes flow-v {
+    0% { top: -40%; }
+    60%, 100% { top: 100%; }
+  }
+  @keyframes flow-h {
+    0% { left: -40%; }
+    60%, 100% { left: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse { animation: none; display: none; }
+  }
+  .agent-lane {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--color-border);
+    border-radius: 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .agent-tag {
+    display: inline-block;
+    margin-right: 0.5rem;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-brand);
+  }
+  .compact .st-says { font-size: 0.8rem; }
+</style>

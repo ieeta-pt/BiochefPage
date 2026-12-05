@@ -1,49 +1,50 @@
 # BioChef
 
-> Test in your browser. Run where your data lives. BioChef is a hybrid workflow platform for genomics: workflows are built and tested in the browser (tools run client-side as WebAssembly), and the BioChef agent (in development) runs the same signed tools next to the data. Every tool goes from a YAML recipe in Git to a signed bundle in the BioChef Registry.
+> Open, signed bioinformatics tools that run in your browser as WebAssembly, with nothing uploaded. Running the same tools next to the data, with the BioChef agent, is in development. Every tool goes from a YAML recipe in Git to a signed bundle in the BioChef Registry.
 
-BioChef is an open project from IEETA at the University of Aveiro. Tools are declared as YAML recipes; the `biochef-hub` reusable GitHub Actions workflow validates, builds (Emscripten/biowasm to WASM), tests each tool on the example input of its data types, generates SBOM + SLSA provenance, signs with cosign, and publishes content-addressable OCI bundles to the BioChef Registry. The static BioChef web app fetches tools by digest at runtime and runs them as WebAssembly inside the browser tab.
+BioChef is an open project from IEETA at the University of Aveiro. Tools are declared as YAML recipes. The `biochef-hub` reusable GitHub Actions workflows validate each recipe, build it for WebAssembly (Emscripten or a biowasm port) and, when the recipe has a native build, for Linux, run every operation on the example input of its data types in both builds and report any difference between the outputs (a difference does not fail CI yet), and write the SBOM. After merge they publish content-addressable OCI bundles to the BioChef Registry, sign them with keyless cosign, attach an SBOM attestation and SLSA provenance, and republish the signed catalogue. The BioChef web app checks the catalogue's signature, fetches each tool by digest, checks every file's SHA-256 and runs the tool as WebAssembly inside the browser tab.
 
-The marketing/docs site at <https://home.biochef.app/> is what this `llms.txt` indexes. The actual web app users run lives at <https://biochef.app/> in a separate repo.
+This file indexes the site at <https://home.biochef.app/>. The BioChef web app itself is <https://biochef.app/>.
 
 ## Pages
 
-- [Why BioChef](https://home.biochef.app/why): The case for a signed, browser-native bioinformatics catalogue. Problem, solution, use cases, and a side-by-side comparison with traditional toolchains.
-- [Architecture](https://home.biochef.app/architecture): The four-station pipeline (recipes → Hub → Registry → browser web app) with deep-dive accordions for each component, the checks a tool goes through from source to browser, and what the agent (in development) already does.
-- [Workflows](https://home.biochef.app/workflows): The in-browser DAG editor; example scenarios; snapshot of the tool families currently available.
-- [Tools](https://home.biochef.app/tools): Every tool and operation in the signed catalogue, with versions, data types and which also build natively.
-- [Developers](https://home.biochef.app/developers): Four quickstart paths (write a recipe, run the web app locally, run the agent, pull and verify a bundle). A real recipe, the Hub commands, and an exported workflow.
+- [Why BioChef](https://home.biochef.app/why): The problem, the solution, use cases, and a side-by-side comparison with traditional toolchains.
+- [Architecture](https://home.biochef.app/architecture): The path a tool takes (recipe, Hub, Registry, browser), every check between source and browser, what the agent in development already does, and a glossary.
+- [Workflows](https://home.biochef.app/workflows): How a workflow goes from a quick test in the browser to a full run, a demo video, 14 tutorials, and the tool families you can chain.
+- [Tutorials](https://home.biochef.app/workflows#tutorials): 14 hands-on tutorials with small example data and a finished workflow file, each run in the browser.
+- [Tools](https://home.biochef.app/tools): Every tool and operation in the signed catalogue, read at build time, with versions, data types, native builds and each operation's digest.
+- [Developers](https://home.biochef.app/developers): Four ways in (write a recipe, run the web app locally, run the agent, pull and verify a bundle), a real recipe, the Hub commands and an exported workflow.
 - [Community](https://home.biochef.app/community): Roadmap, team, citation, funding and the repositories.
+- [News](https://home.biochef.app/news): Releases, publications, talks and milestones.
+- [Privacy](https://home.biochef.app/privacy): Privacy notice for the BioChef LS Login test clients.
 
-## Live components (shipped today)
+## Live components
 
-- BioChef web app (the SPA users run): <https://biochef.app/>
-- biochef-hub (CI / signing): <https://github.com/ieeta-pt/biochef-hub>
-- BioChef Registry (signed OCI bundles): <https://registry.biochef.app>
+- BioChef web app: <https://biochef.app/>
+- BioChef Registry (signed OCI bundles and the signed catalogue `biochef-plugins-index`): <https://registry.biochef.app>
 
-## Source code
+## Source code (all Apache-2.0)
 
-- BioChef SPA: <https://github.com/ieeta-pt/biochef-app>
+- BioChef web app: <https://github.com/ieeta-pt/biochef-app>
 - biochef-recipes (YAML recipes): <https://github.com/ieeta-pt/biochef-recipes>
-- biochef-hub (CI / signing): <https://github.com/ieeta-pt/biochef-hub>
-- biochef-agent (agent mode, in development): <https://github.com/ieeta-pt/biochef-agent>
-- biochef-coordinator (studies, approvals and jobs that agents poll; API defined, mock answers for now): <https://github.com/ieeta-pt/biochef-coordinator>
-- biochef-infra (every BioChef repository as a git submodule): <https://github.com/ieeta-pt/biochef-infra>
-- This marketing site: <https://github.com/ieeta-pt/BiochefPage>
+- biochef-hub (build, test, sign, publish): <https://github.com/ieeta-pt/biochef-hub>
+- biochef-agent (runs workflows next to the data; in development): <https://github.com/ieeta-pt/biochef-agent>
+- biochef-coordinator (studies, approvals and jobs across nodes; API defined, answers with example data for now): <https://github.com/ieeta-pt/biochef-coordinator>
+- biochef-infra (the repositories as submodules, system docs, contributing rules): <https://github.com/ieeta-pt/biochef-infra>
+- This site: <https://github.com/ieeta-pt/BiochefPage>
 
-## Roadmap (in progress)
+## In development
 
-- Agent mode: Runtime that executes signed bundles outside the browser, next to the data, with the same provenance guarantees. Working today: containerised steps (Apptainer) with no network, a strict mode that refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, bearer-token or GA4GH Passport auth, runs at the GA4GH WES path, an audit trail, a provenance record per run, and a page for a node's data manager where every decision is signed by the node.
-- Workflow aggregation: package multi-step DAGs as first-class signed artifacts in the Registry.
-- Federated studies: biochef-coordinator stores studies, each node's approvals and jobs, which agents fetch by polling; the agent's client for it is in review.
-- Server runtimes: a TES runner and a TES API are in development. Federated learning, htsget/refget connectors, MCP gateway and observability are designed but not yet shipped.
+- The BioChef agent runs the native builds of the same signed tools next to the data. In its code today: workflows converted to Snakemake with every tool resolved through the signed catalogue; digest checks on every file and, in strict mode, refusal of a bundle whose signature, SBOM or SLSA provenance does not check out; Apptainer containers with no network in the server and tre profiles; the GA4GH WES API with a shared token or a GA4GH Passport; a provenance record per run and an audit trail; a page where a node's data manager approves studies and releases outputs, each decision signed by the node. Podman and Singularity runners, a TES runner and a TES API are in development; fetching data by DRS URI is in review.
+- Studies across several nodes: biochef-coordinator will hold studies, approvals and jobs for agents to fetch by polling. Its API answers with example data for now; the agent's client for it is in review.
+- Planned: reading data over htsget, and federated learning across nodes.
 
 ## Citation
 
-Rosa, J., Andrade, J., Silva, J. M., & Oliveira, J. L. (2026). Biochef: a client-side WebAssembly-based workflow builder for genomic data analysis. *BMC Bioinformatics*. DOI: [10.1186/s12859-026-06431-1](https://doi.org/10.1186/s12859-026-06431-1). CC-BY 4.0.
+Rosa, J., Andrade, J., Silva, J. M., & Oliveira, J. L. (2026). Biochef: a client-side WebAssembly-based workflow builder for genomic data analysis. *BMC Bioinformatics* 27, 103. DOI: [10.1186/s12859-026-06431-1](https://doi.org/10.1186/s12859-026-06431-1). Registered in bio.tools as [biotools:biochef](https://bio.tools/biochef).
 
 ## Optional
 
-- [Full-content version of this index](https://home.biochef.app/llms-full.txt): every page's prose inlined, for LLMs that want the whole site in one fetch.
+- [Full content](https://home.biochef.app/llms-full.txt): the text of every page, generated from the site at build time.
 - [robots.txt](https://home.biochef.app/robots.txt)
 - [sitemap-index.xml](https://home.biochef.app/sitemap-index.xml)

@@ -13,7 +13,7 @@
         },
         "output": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -66,9 +66,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 0,
@@ -88,7 +87,7 @@
         "output": {},
         "outputs": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -109,7 +108,7 @@
         "output": {},
         "outputs": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -130,7 +129,7 @@
         "output": {},
         "outputs": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {

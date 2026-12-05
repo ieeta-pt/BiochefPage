@@ -13,7 +13,7 @@
         },
         "output": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -278,9 +278,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 0,
@@ -305,7 +304,7 @@
         },
         "output": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -358,9 +357,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 0,
@@ -416,9 +414,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": -130,
@@ -438,7 +435,7 @@
         "output": {},
         "outputs": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -495,9 +492,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 130,
@@ -522,15 +518,11 @@
             "enabled": false,
             "value": ""
           },
+          "csv": {
+            "enabled": false,
+            "value": ""
+          },
           "variable_assign": {
-            "enabled": false,
-            "value": ""
-          },
-          "include_file": {
-            "enabled": false,
-            "value": ""
-          },
-          "load_extension": {
             "enabled": false,
             "value": ""
           },
@@ -547,7 +539,7 @@
             "value": ""
           },
           "sandbox": {
-            "enabled": false,
+            "enabled": true,
             "value": ""
           },
           "characters_as_bytes": {
@@ -585,9 +577,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 130,
@@ -607,7 +598,7 @@
         "output": {},
         "outputs": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {

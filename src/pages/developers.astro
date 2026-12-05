@@ -15,12 +15,12 @@ const paths = [
     badge: 'bg-accent/10 text-accent-800',
     lede: 'A tool is a <code>biochef.yaml</code> recipe plus its build scripts. The Hub builds, tests, signs and publishes it.',
     steps: [
-      'Fork <code>biochef-recipes</code> and add <code>recipes/&lt;tool&gt;/biochef.yaml</code>, pinned to one commit of the tool’s source, with <code>build-wasm.sh</code> and, for the agent, <code>build-native.sh</code>.',
+      'Fork <code>biochef-recipes</code> and add <code>recipes/&lt;tool&gt;/biochef.yaml</code>, pinned to one commit of the tool’s source (or to a release file and its SHA-256), with its WebAssembly build script and, for the agent, <code>build-native.sh</code>.',
       'List any change to the source as a patch file, and any library a build script fetches as a dependency with its commit and licence.',
-      'Declare the data types of every input and output: CI runs each operation on the example input of its types.',
+      'Declare the data types of every input and output: CI runs each operation on the example input of its types, natively and as WebAssembly, and compares the two outputs (a difference is reported, but does not fail CI yet). A type that does not exist yet is added in the Hub and the app: see <a class="underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-hub/blob/master/docs/adding-data-types.md" target="_blank" rel="noreferrer">adding data types</a>.',
       'Open a pull request. The Hub validates, builds and tests the recipes it changes, and generates the SBOM. After merge it publishes, signs and updates the catalogue.'
     ],
-    note: 'To run the Hub yourself: <code>cd hub</code>, install <code>requirements.txt</code>, then <code>python hub.py validate path/to/biochef.yaml</code>, <code>build</code> and <code>test</code>. Building needs emsdk, which <code>build</code> sets to the version the recipe asks for, and Node.js to test.',
+    note: 'To run the Hub yourself: <code>cd hub</code>, install <code>requirements.txt</code>, then <code>python hub.py validate path/to/biochef.yaml</code>, <code>build</code> and <code>test</code>. Building needs emsdk (<code>build</code> sets it to the version the recipe asks for), Docker for recipes built from a biowasm port, the recipe’s build tools for the native build, and Node.js to test. Branch names, reviews and merges follow <a class="underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-infra/blob/master/CONTRIBUTING.md" target="_blank" rel="noreferrer">CONTRIBUTING.md</a>.',
     href: 'https://github.com/ieeta-pt/biochef-recipes',
     linkLabel: 'ieeta-pt/biochef-recipes'
   },
@@ -32,8 +32,9 @@ const paths = [
     lede: 'A static React app. It loads every tool from the registry, so there is nothing to compile.',
     steps: [
       '<code>git clone https://github.com/ieeta-pt/biochef-app</code>, then <code>npm install</code> (Node.js 22.15 or later).',
+      'Copy <code>example.env</code> to <code>.env</code> and set <code>REGISTRY_URL=https://registry.biochef.app</code>. The example value, <code>http://localhost:5000</code>, is the local registry of the compose setup below.',
       '<code>npm start</code> and open <code>http://localhost:8082</code>.',
-      'Or <code>docker compose -f docker-compose.dev.yml up</code>: the app plus an empty local registry. The <code>tools</code> profile adds the Hub, to publish recipes into it.'
+      'Or <code>docker compose -f docker-compose.dev.yml up</code>: the app plus an empty local registry. Add <code>--profile tools</code> to start the Hub too, to publish recipes into it.'
     ],
     href: 'https://github.com/ieeta-pt/biochef-app',
     linkLabel: 'ieeta-pt/biochef-app'
@@ -46,11 +47,12 @@ const paths = [
     lede: 'The agent takes a workflow exported from the app, fetches its tools from the registry and runs it where it is deployed.',
     steps: [
       '<code>git clone https://github.com/ieeta-pt/biochef-agent</code>. It needs Python 3.11 to 3.14.',
-      'Copy <code>example.env</code> to <code>.env</code> and set <code>BIOCHEF_PROFILE</code>: <code>dev</code> for a laptop, <code>server</code> or <code>tre</code> for a machine others can reach, which turn on bearer tokens, Apptainer containers and strict signature checks.',
-      '<code>./run.sh</code> creates a virtualenv, installs the requirements and starts the API. Runs are also served at the GA4GH WES path.',
-      '<code>./run-ui.sh --dev</code> opens the data manager’s page with a seeded database, on your own machine only.'
+      'Copy <code>example.env</code> to <code>.env</code>. Set <code>REGISTRY_URL=registry.biochef.app</code> and delete the example registry user, password and <code>ORAS_AUTH_BACKEND</code> lines: the public registry needs no account.',
+      'Set <code>BIOCHEF_PROFILE</code>: <code>dev</code> for a laptop, <code>server</code> or <code>tre</code> for a machine others can reach, which turn on bearer tokens, Apptainer containers with no network, and strict signature checks.',
+      '<code>./run.sh</code> creates a virtualenv, installs the requirements and starts the API on port 8000, described in <code>openapi.json</code>. Runs are also served at the GA4GH WES path, <code>/ga4gh/wes/v1</code>.',
+      '<code>./run-ui.sh --dev</code> starts the data manager’s page with a seeded example database, reachable only from your own machine.'
     ],
-    note: 'In <code>dev</code>, tools run on the host and signatures are not checked. Use <code>server</code> or <code>tre</code> anywhere data matters.',
+    note: 'In <code>dev</code>, tools run on the host and signatures are not checked. Use <code>server</code> or <code>tre</code> anywhere data matters. The agent runs native builds, so the few tools with only a WebAssembly build run in the browser only.',
     href: 'https://github.com/ieeta-pt/biochef-agent',
     linkLabel: 'ieeta-pt/biochef-agent'
   },
@@ -61,9 +63,9 @@ const paths = [
     badge: 'bg-secondary/10 text-secondary-dark',
     lede: 'Every operation is an OCI artifact in <code>registry.biochef.app</code>, listed by digest in the signed catalogue.',
     steps: [
-      'Find the operation’s digest in the catalogue (<code>biochef-plugins-index</code>), or on the <a class="underline underline-offset-2" href="/tools">Tools page</a>.',
+      'Copy the operation’s digest from the <a class="underline underline-offset-2" href="/tools">Tools page</a>, or read it from the signed catalogue (<code>biochef-plugins-index</code>).',
       'Pull it with ORAS by that digest: <code>bundle.json</code>, the WebAssembly and JavaScript, the native binary when there is one, the licence, the build evidence and the SBOM.',
-      'Check it with <code>cosign verify</code> against the identity of <code>publish-recipes.yml</code> on <code>biochef-hub</code>, and its SLSA provenance.'
+      'Check it with <code>cosign verify</code>, with certificate identity <code>https://github.com/ieeta-pt/biochef-hub/.github/workflows/publish-recipes.yml@refs/heads/master</code> and issuer <code>https://token.actions.githubusercontent.com</code>, then check its SLSA provenance.'
     ],
     href: 'https://github.com/ieeta-pt/biochef-hub',
     linkLabel: 'ieeta-pt/biochef-hub'
@@ -80,14 +82,14 @@ const paths = [
     meta={[
       { label: 'Hub CLI', value: 'Python, reusable GitHub workflow' },
       { label: 'Recipes', value: '<code class="font-mono text-sm">biochef.yaml</code> in Git' },
-      { label: 'Local dev', value: 'Clone the app, <code class="font-mono text-sm">npm start</code>' },
+      { label: 'Local dev', value: 'Clone the app, set <code class="font-mono text-sm">REGISTRY_URL</code>, <code class="font-mono text-sm">npm start</code>' },
       { label: 'Agent', value: 'Python 3.11 to 3.14, <code class="font-mono text-sm">./run.sh</code>' }
     ]}
   />
 
   <!-- Quickstarts: one card per way into BioChef -->
   <section class="section">
-    <div class="container-main">
+    <div class="container-main" id="paths">
       <SectionHeader
         kicker="Quickstarts"
         title="Four ways in"
@@ -104,11 +106,11 @@ const paths = [
               {path.steps.map((step, i) => (
                 <li class="flex items-start gap-3">
                   <span class={`shrink-0 w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-semibold ${path.badge}`}>{i + 1}</span>
-                  <span class="leading-snug" set:html={step} />
+                  <span class="leading-snug min-w-0 [overflow-wrap:anywhere]" set:html={step} />
                 </li>
               ))}
             </ol>
-            {path.note && <p class="text-xs text-text-tertiary mb-5 leading-relaxed" set:html={path.note} />}
+            {path.note && <p class="text-xs text-text-tertiary mb-5 leading-relaxed [overflow-wrap:anywhere]" set:html={path.note} />}
             <a
               class={`mt-auto inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${path.tone}`}
               href={path.href}
@@ -203,10 +205,10 @@ operations:
               id: 'cli',
               label: 'Hub commands',
               language: 'bash',
-              code: `# From biochef-hub/hub, on every pull request
+              code: `# From biochef-hub/hub, on a pull request to biochef-recipes that changes a recipe
 $ python hub.py validate path/to/recipes/wgsim/biochef.yaml
 $ python hub.py build
-$ python hub.py test --seed 3986
+$ python hub.py test
 $ python hub.py sbom && python hub.py sbom-check
 
 # After merge, in CI only (keyless cosign, SLSA, signed catalogue)

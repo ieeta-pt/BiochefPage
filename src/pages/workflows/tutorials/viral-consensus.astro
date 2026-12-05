@@ -2,36 +2,35 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Checked in the live app (biochef.app) with the files in
-// public/tutorials/viral-consensus. The sample is PhiX174 with six known
-// point mutations, so learners can check the consensus against the truth.
+// Re-run on 2026-12-05 with the catalogue builds (minimap2 2.22-bc.1, samtools
+// 1.21-bc.1, ViralConsensus 1.0.4-bc.1) and the files in
+// public/workflows/tutorials/viral-consensus. The sample is PhiX174 with six
+// known point mutations, so learners can check the consensus against the truth.
 const steps = [
   {
     title: 'Load the files',
-    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In <strong>File manager</strong>, upload <code>phix174.fasta</code> and <code>sample-reads.fastq</code>, and tick <code>sample-reads.fastq</code> for the first Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each of these moves with screenshots.'
+    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In the <strong>File Manager</strong> tab, upload <code>phix174.fasta</code> and <code>sample-reads.fastq</code>, and tick <code>sample-reads.fastq</code> for the first Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each of these moves with screenshots.'
   },
   {
     title: 'Map the reads to the reference',
-    body: 'Add <strong>Align (minimap2)</strong> and connect the reads to its <em>reads</em> dot. Add a second Input node with <code>phix174.fasta</code> and connect it to <em>ref</em>. Switch on <strong>sam_output</strong>, then add <strong>Sort (samtools)</strong> after the aligner.'
+    body: 'With the reads Input selected, add <strong>Align (minimap2)</strong> and drag from the reads to its <em>reads</em> dot (reads do not fit <em>ref</em>, its first input, so nothing is connected for you). Click <strong>Add Input Node</strong>, tick <code>phix174.fasta</code> for it and connect it to <em>ref</em>. Click Align, switch on <strong>sam_output</strong>, then add <strong>Sort (samtools)</strong>; it attaches to the aligner by itself.'
   },
   {
     title: 'Add the consensus caller',
-    body: 'With the Sort node selected, search <code>consensus</code>. There are three: pick <strong>Consensus (ViralConsensus)</strong>. Connect Sort to its <em>reads</em> dot and the reference Input to its <em>reference</em> dot: the same reference feeds two tools.',
+    body: 'With the Sort node selected, search <code>consensus</code>. Five operations match; pick <strong>Consensus (ViralConsensus)</strong>, not the one with primer trimming. Sort goes into its <em>reads</em> dot by itself; connect the reference Input to its <em>reference</em> dot: the same reference feeds two tools.',
     image: { name: '01-workflow', alt: 'Workflow: reference and reads Inputs, Align (minimap2), Sort (samtools), Consensus (ViralConsensus) and an Output, plus a second Align (minimap2) that checks the consensus.' }
   },
   {
     title: 'Look at the settings',
-    body: 'Click the consensus node. Its settings are off, so ViralConsensus uses its defaults: a base needs quality 20 or more (<code>min_qual</code>), at least 10 reads covering the position (<code>min_depth</code>) and more than half of them agreeing (<code>min_freq</code>). Positions that fail get an <code>N</code>.',
-    image: { name: '02-parameters', alt: 'Consensus (ViralConsensus) settings: min_qual, min_depth, min_freq, ambig_char and primer options, all switched off.' }
+    body: 'Click the consensus node. Its settings are off, so ViralConsensus uses its defaults: a base needs quality 20 or more (<code>min_qual</code>), at least 10 reads covering the position (<code>min_depth</code>) and a minimum frequency of 0.5 for the base it calls (<code>min_freq</code>). Positions that fail get an <code>N</code>.'
   },
   {
     title: 'Run and read the consensus',
-    body: 'Add an <strong>Output</strong> node after the consensus and press <strong>▶</strong>. The Output holds the consensus genome in FASTA. Its header records the settings used: <code>--min_qual 20 --min_depth 10 --min_freq 0.5</code>.',
-    image: { name: '03-consensus', alt: 'Output panel with the consensus FASTA; the header lists the ViralConsensus settings and the sequence starts with Ns.' }
+    body: 'With the consensus node selected, click <strong>Add Output Node</strong> and press <strong>▶</strong>. The Output holds the consensus genome in FASTA. Its header names the version (<code>viral_consensus v1.0.4</code>) and records the settings used, among them <code>--min_qual 20 --min_depth 10 --min_freq 0.5</code>.'
   },
   {
     title: 'Check it against the reference',
-    body: 'Select the consensus node and add another <strong>Align (minimap2)</strong>: consensus into <em>reads</em>, reference into <em>ref</em>. Switch on <strong>sam_output</strong> and <strong>md_tag</strong>, add an Output and run again. You get one SAM line for the whole genome.',
+    body: 'Select the reference Input and add another <strong>Align (minimap2)</strong>. The reference already feeds two tools, so nothing is connected for you: drag from the reference to <em>ref</em>, and from the consensus node’s <em>out</em> dot to <em>reads</em>. Switch on <strong>sam_output</strong> and <strong>md_tag</strong>, click <strong>Add Output Node</strong> and run again. You get one SAM line for the whole genome.',
     image: { name: '04-check', alt: 'Output panel with the SAM record of the consensus aligned to NC_001422.1.' }
   }
 ];
@@ -55,11 +54,11 @@ const steps = [
   ]}
   data='A simulated sample of bacteriophage PhiX174 (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001422.1" target="_blank" rel="noreferrer">NC_001422.1</a>) with six point mutations at known positions (612, 1450, 2201, 3077, 3999 and 4810), sequenced as 1,200 reads of 150 bp (about 33× coverage, 0.5% errors), plus the reference genome. Because it is simulated, you can check the answer.'
   downloads={[
-    { label: 'Download phix174.fasta (5 KB)', file: 'phix174.fasta', primary: true },
-    { label: 'Download sample-reads.fastq (377 KB)', file: 'sample-reads.fastq' }
+    { label: 'Download phix174.fasta (6 KB)', file: 'phix174.fasta', primary: true },
+    { label: 'Download sample-reads.fastq (386 KB)', file: 'sample-reads.fastq' }
   ]}
   tools={[TOOLS.minimap2, TOOLS.samtools, TOOLS.viralconsensus]}
-  video={{ file: 'viral-consensus.mp4', poster: 'viral-consensus-poster.jpg', length: 'under 3 minutes' }}
+  video={{ file: 'viral-consensus.mp4', poster: 'viral-consensus-poster.jpg', length: 'under 3 minutes', earlier: true }}
   steps={steps}
   expected={{
     code: 'viral_consensus  0  NC_001422.1  45  60  44S5324M18S  ...  NM:i:6  MD:Z:567G837T750T875T921C810G558',
@@ -72,14 +71,13 @@ const steps = [
     },
     {
       title: 'Use the finished workflow',
-      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the data loaded in its Input nodes.',
+      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the text files loaded in its Input nodes.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'viral-consensus-workflow.json' }]
     }
   ]}
   exercise={{
     title: 'Exercise: accept less coverage',
     body: 'On the consensus node, switch on <strong>min_depth</strong> and type <code>5</code>. Run again. How many <code>N</code> are left? With the default of 10 the consensus has <strong>62</strong>; with 5 it has <strong>30</strong>. Lower thresholds call more bases, from less evidence.',
-    image: { name: '05-exercise', alt: 'Consensus (ViralConsensus) settings with min_depth switched on and set to 5.' },
     solution: { label: 'Download the solution workflow (JSON)', file: 'viral-consensus-solution.json' }
   }}
 />

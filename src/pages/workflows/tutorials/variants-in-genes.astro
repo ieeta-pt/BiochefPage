@@ -2,24 +2,25 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Checked in the live app (biochef.app): the 8 reliable variants of
-// sample1.vcf against the 11 NCBI-annotated PhiX174 genes give 11 overlaps.
+// Re-run on 2026-12-05 with the catalogue builds (bcftools 1.10-bc.1, bedtools
+// 2.31.0-bc.1): the 8 reliable variants of sample1.vcf against the 11
+// NCBI-annotated PhiX174 genes give 11 overlaps.
 const steps = [
   {
     title: 'Load the files',
-    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In <strong>File manager</strong>, upload <code>sample1.vcf</code> and <code>phix-genes.bed</code>, and tick <code>sample1.vcf</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
+    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In the <strong>File Manager</strong> tab, upload <code>sample1.vcf</code> and <code>phix-genes.bed</code>, and tick <code>sample1.vcf</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
   },
   {
     title: 'Keep the reliable variants',
-    body: 'Add <strong>Filter (BCFtools)</strong>, switch on <strong>include</strong> and type <code>QUAL&gt;=30 &amp;&amp; INFO/DP&gt;=10</code>, the same filter as in the <a href="/workflows/tutorials/explore-variants/">explore variants tutorial</a>.'
+    body: 'With the Input selected, add <strong>Filter (BCFtools)</strong>; it connects to the Input by itself. Switch on <strong>include</strong> and type <code>QUAL&gt;=30 &amp;&amp; INFO/DP&gt;=10</code>, the same filter as in the <a href="/workflows/tutorials/explore-variants/">explore variants tutorial</a>.'
   },
   {
     title: 'Overlap the variants with the genes',
-    body: 'With the Filter node selected, add <strong>Intersect (bedtools)</strong> and connect the filter to its <em>a</em> dot. Add a second Input node with <code>phix-genes.bed</code> and connect it to <em>b</em>. bedtools reports every place where something in <em>a</em> overlaps something in <em>b</em>.'
+    body: 'With the Filter node selected, add <strong>Intersect (bedtools)</strong>; the filter goes into its <em>a</em> dot by itself. Click <strong>Add Input Node</strong>, tick <code>phix-genes.bed</code> for it and connect it to <em>b</em>. bedtools reports every place where something in <em>a</em> overlaps something in <em>b</em>.'
   },
   {
     title: 'Ask which gene each variant hits',
-    body: 'Click the Intersect node and switch on <strong>write_b</strong>, so each line shows the variant followed by the gene it falls in. Add an Output and press <strong>▶</strong>.',
+    body: 'Click the Intersect node and switch on <strong>write_b</strong>, so each line shows the variant followed by the gene it falls in. With Intersect selected, click <strong>Add Output Node</strong> and press <strong>▶</strong>.',
     image: { name: '02-params', alt: 'Intersect (bedtools) settings with write_b switched on.' }
   },
   {
@@ -61,7 +62,7 @@ const steps = [
   extras={[
     {
       title: 'Use the finished workflow',
-      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the data loaded in its Input nodes.',
+      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the text files loaded in its Input nodes.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'variants-in-genes-workflow.json' }]
     }
   ]}

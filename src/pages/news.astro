@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 
-// News & Events feed. To add an item, prepend an object to `news` (keep the
+// News feed. To add an item, prepend an object to `news` (keep the
 // list newest-first). `category` picks the accent tone; `href`/`cta` are
 // optional; set `featured: true` to elevate one card (used for the paper).
 const toneClasses = {
@@ -15,7 +15,7 @@ const toneClasses = {
 
 const news = [
   {
-    dateLabel: '4 December 2026',
+    dateLabel: '18 November – 4 December 2026',
     category: 'Release',
     tone: 'brand',
     title: 'A page for the data manager of a BioChef node',
@@ -27,13 +27,37 @@ const news = [
     featured: false
   },
   {
+    dateLabel: '16 November – 4 December 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: 'The agent checks who is asking, and which nodes belong to a study',
+    location: 'biochef-agent',
+    summary:
+      'Groundwork for studies that run across several nodes. Each node now has its own keys and signs its decisions. The agent checks the ID tokens of a study’s members, and the signature and version of the list of nodes in the federation. And steps run in Apptainer now have no network, which the agent’s parity check proves on every change. All of it is in development and not released.',
+    href: 'https://github.com/ieeta-pt/biochef-agent',
+    cta: 'See the agent on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: '4 November – 3 December 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: 'A coordinator for studies across several nodes',
+    location: 'biochef-coordinator',
+    summary:
+      'A new repository, biochef-coordinator, will hold studies, each node’s approvals and jobs, which agents fetch by polling, and relay signed, encrypted documents it does not read. Its researcher and agent APIs are defined and answer with example data for now. The agent’s client for it is in review.',
+    href: 'https://github.com/ieeta-pt/biochef-coordinator',
+    cta: 'See the coordinator on GitHub →',
+    featured: false
+  },
+  {
     dateLabel: "14 October – 30 November 2026",
     category: 'Release',
     tone: 'brand',
     title: "14 new data types in the app and the Hub",
     location: "biochef-app · biochef-hub",
     summary:
-      "The app and the Hub now know 14 more data types, so a recipe can declare them and the workflow editor can connect the tools that read and write them: Newick trees, BigBed, BigWig, WIG, GTF, PAF, GFA, rGFA, GAF, CLUSTAL alignments, SND and FMD tables, yak k-mer tables and scoring matrices.",
+      "The app and the Hub now know 14 more data types, so a recipe can declare them and the workflow editor can connect the tools that read and write them: Newick trees, BigBed, BigWig, WIG, GTF, PAF, GFA, rGFA, GAF, CLUSTAL alignments, SND tables, FMD indexes, yak k-mer tables and scoring matrices. Eight are already read or written by tools in the catalogue; the others are ready for recipes in review.",
     href: 'https://github.com/ieeta-pt/biochef-app',
     cta: 'See the app on GitHub →',
     featured: false
@@ -48,6 +72,18 @@ const news = [
       'coreutils 9.12, gawk 5.4.1, grep 3.12, sed 4.10 and jq 1.8.2 are now built from their authors’ source, for WebAssembly and natively, as are FastTree 2.2.0, MUSCLE 5.3, seqtk 1.5, fastp 0.22.0, kalign 3.6.0, iVar 1.4.4, MUMmer4 4.0.1, ViralConsensus 1.0.4 and SSW 1.2.5. abPOA, ASTER, cgranges, edlib, fermi-lite and tn93 gained native builds too. 34 of the 37 recipes now ship a native build that the BioChef agent can run next to the data.',
     href: 'https://github.com/ieeta-pt/biochef-recipes',
     cta: 'See the recipes →',
+    featured: false
+  },
+  {
+    dateLabel: '11–29 November 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: 'The agent takes its tools only from the signed catalogue',
+    location: 'biochef-agent',
+    summary:
+      'The agent now resolves every tool through the signed catalogue, as the web app does, and downloads only the layers of a checked manifest, by digest. It can report whether it is alive and how busy it is. And three named profiles, dev, server and tre, set authentication, containers and strict signature checks together, and say which settings they did not decide.',
+    href: 'https://github.com/ieeta-pt/biochef-agent',
+    cta: 'See the agent on GitHub →',
     featured: false
   },
   {
@@ -93,7 +129,7 @@ const news = [
     title: "Every build now records what went into it",
     location: "biochef-hub",
     summary:
-      "Changes BioChef makes to a tool’s source are now patch files listed in the recipe, which the Hub applies and records. Libraries a build script fetches are declared with their commit and licence, and recorded, with every licence file, in the build evidence and the SBOM. And the build clock is set to the source commit’s time, so two builds of the same commit give the same bytes.",
+      "Changes BioChef makes to a tool’s source are now patch files listed in the recipe, which the Hub applies and records. Libraries a build script fetches are declared with their commit and licence, and recorded, with every licence file, in the build evidence and the SBOM. And the build clock is set to the source commit’s time, so a date stamped into a binary does not change from one build of the same commit to the next.",
     href: 'https://github.com/ieeta-pt/biochef-hub',
     cta: 'See the Hub on GitHub →',
     featured: false
@@ -111,6 +147,18 @@ const news = [
     featured: false
   },
   {
+    dateLabel: '14–22 October 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: 'Hub tests now run every WebAssembly tool',
+    location: 'biochef-hub · biochef-recipes',
+    summary:
+      'The Hub’s tests now run the WebAssembly build of every tool instead of skipping it, and the binary data types got example files, so the operations that read them are tested too. In biochef-recipes, a pull request now validates only the recipes it changes.',
+    href: 'https://github.com/ieeta-pt/biochef-hub',
+    cta: 'See the Hub on GitHub →',
+    featured: false
+  },
+  {
     dateLabel: '20 October 2026',
     category: 'Release',
     tone: 'brand',
@@ -120,6 +168,30 @@ const news = [
       'The BioChef agent now serves its runs at the standard GA4GH WES path, so other clients do not have to learn its own API. It can also identify a caller by a GA4GH Passport, fetching the passport from its issuer and checking every visa on its own.',
     href: 'https://github.com/ieeta-pt/biochef-agent',
     cta: 'See the agent on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: '28 September – 12 October 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: 'Agent runs you can follow, stop and audit',
+    location: 'biochef-agent',
+    summary:
+      'Runs on the BioChef agent can now outlive the request that started them and be stopped. The agent keeps what each step printed, says which step broke, and streams the logs as they arrive. Large files pass through without being held in memory, each run records how it was produced, and an audit trail records who executed what, over which data, and when. Access can require a bearer token.',
+    href: 'https://github.com/ieeta-pt/biochef-agent',
+    cta: 'See the agent on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: '10–12 October 2026',
+    category: 'Milestone',
+    tone: 'secondary',
+    title: 'BioChef in bio.tools, with citation metadata',
+    location: 'bio.tools · biochef-app',
+    summary:
+      'BioChef is registered in bio.tools as biotools:biochef, and the app repository now carries CITATION.cff and Zenodo metadata, so the software can be cited directly.',
+    href: 'https://bio.tools/biochef',
+    cta: 'See BioChef in bio.tools →',
     featured: false
   },
   {
@@ -141,7 +213,7 @@ const news = [
     title: 'BioChef among the ELIXIR Human Data projects for 2027–28',
     location: 'Trinity College Dublin · ELIXIR Federated Human Data Community Meeting',
     summary:
-      'At the ELIXIR Federated Human Data Community Meeting in Dublin, BioChef was presented as one of the projects of the HDTR 2027–28 programme, in the federated data analysis line: a hybrid workflow platform for privacy-preserving federated analysis that separates workflow design from secure execution, with an agent deployed in secure environments and links to GA4GH connectors and LS-AAI.',
+      'At the ELIXIR Federated Human Data Community Meeting in Dublin, BioChef was presented as one of the projects of the HDTR 2027–28 programme, in the federated data analysis line: a hybrid workflow platform for privacy-preserving federated analysis that separates workflow design from secure execution, with an agent deployed in secure environments and links to GA4GH services and LS Login.',
     featured: false
   },
   {
@@ -172,10 +244,10 @@ const news = [
     dateLabel: "15–21 September 2026",
     category: 'Release',
     tone: 'brand',
-    title: "The agent runs every step in a container and checks every bundle",
+    title: "The agent can run every step in a container, and checks every bundle",
     location: "biochef-agent",
     summary:
-      "The BioChef agent now runs each step of a workflow in an Apptainer container instead of on the host. Before a step runs, every file it pulled is checked against the manifest, and in strict mode the agent refuses any bundle whose cosign signature, SBOM or SLSA provenance does not check out. Each run also gets a directory of its own, and the agent gained CI.",
+      "The BioChef agent can now run each step of a workflow in an Apptainer container instead of on the host. Before a step runs, every file it pulled is checked against the manifest, and in strict mode the agent refuses any bundle whose cosign signature, SBOM or SLSA provenance does not check out. Each run also gets a directory of its own, and the agent gained CI.",
     href: 'https://github.com/ieeta-pt/biochef-agent',
     cta: 'See the agent on GitHub →',
     featured: false
@@ -211,7 +283,7 @@ const news = [
     title: 'João Andrade defends his MSc thesis on BioChef',
     location: 'University of Aveiro · MSc in Informatics Engineering',
     summary:
-      'BioChef lead developer João Andrade defended his MSc dissertation, <em>“Uma plataforma web client-side baseada em plug-ins para execução híbrida de workflows”</em> (a client-side, plug-in-based web platform for hybrid workflow execution) — the architecture behind BioChef. Supervised by José Luís Oliveira and Jorge Miguel Silva (IEETA, University of Aveiro).',
+      'BioChef lead developer João Andrade defended his MSc dissertation, <em>“Uma plataforma web client-side baseada em plug-ins para execução híbrida de workflows”</em> (a client-side, plug-in-based web platform for hybrid workflow execution), the architecture behind BioChef. Supervised by José Luís Oliveira and Jorge Miguel Silva (IEETA, University of Aveiro).',
     // Points to the UA DETI dissertations collection for now; swap to the
     // direct RIA handle once the thesis is deposited and indexed.
     href: 'https://ria.ua.pt/handle/10773/244',
@@ -237,7 +309,7 @@ const news = [
     title: 'BioChef published in BMC Bioinformatics',
     location: 'BMC Bioinformatics 27:103 · Open access · CC-BY 4.0',
     summary:
-      'The peer-reviewed paper describing BioChef — a client-side, WebAssembly-based workflow builder for genomic data analysis — is out in BMC Bioinformatics. Rosa, J., Andrade, J., Silva, J. M., &amp; Oliveira, J. L. (2026). <em>Biochef: a client-side WebAssembly-based workflow builder for genomic data analysis.</em> BMC Bioinformatics 27, 103.',
+      'The peer-reviewed paper describing BioChef, a client-side, WebAssembly-based workflow builder for genomic data analysis, is out in BMC Bioinformatics. Rosa, J., Andrade, J., Silva, J. M., &amp; Oliveira, J. L. (2026). <em>Biochef: a client-side WebAssembly-based workflow builder for genomic data analysis.</em> BMC Bioinformatics 27, 103.',
     href: 'https://doi.org/10.1186/s12859-026-06431-1',
     cta: 'Read on BMC Bioinformatics →',
     featured: true
@@ -249,7 +321,7 @@ const news = [
     title: 'BioChef preprint posted on Research Square',
     location: 'Preprint · v1',
     summary:
-      'The first public write-up of BioChef went online as a Research Square preprint ahead of peer review — the client-side, WebAssembly-based approach to running genomic workflows entirely in the browser.',
+      'The first public write-up of BioChef went online as a Research Square preprint ahead of peer review: the client-side, WebAssembly-based approach to running genomic workflows entirely in the browser.',
     href: 'https://doi.org/10.21203/rs.3.rs-7697498/v1',
     cta: 'Read the preprint →',
     featured: false
@@ -258,16 +330,15 @@ const news = [
 ---
 
 <BaseLayout
-  title="News & Events · BioChef"
-  description="Milestones, talks, and publications from the BioChef project — the browser-native, signed bioinformatics platform from IEETA, University of Aveiro."
+  title="News · BioChef"
+  description="Releases, publications, talks and milestones from the BioChef project, the signed bioinformatics platform from IEETA, University of Aveiro."
 >
   <PageHero
-    kicker="News & Events"
-    title="News & Events"
-    subtitle="Publications, talks, and milestones from the BioChef project. Follow along as the browser-native, signed bioinformatics platform grows."
-    crumbs={[{ label: 'News & Events' }]}
+    kicker="News"
+    title="News"
+    subtitle="Releases, publications, talks and milestones from the BioChef project, most recent first."
+    crumbs={[{ label: 'News' }]}
     meta={[
-      { label: 'Latest', value: 'ELIXIR HDTR 2027–28 project' },
       { label: 'From', value: 'IEETA · University of Aveiro' }
     ]}
   />
@@ -277,7 +348,7 @@ const news = [
       <SectionHeader
         kicker="Latest first"
         title="What's happening"
-        subtitle="Peer-reviewed publications, conference talks, and project milestones, most recent at the top."
+        subtitle="Releases, publications, talks and milestones, most recent at the top."
       />
 
       <ol class="max-w-3xl mx-auto space-y-5">
@@ -321,7 +392,7 @@ const news = [
       </ol>
 
       <p class="text-center text-xs text-text-tertiary mt-10">
-        Presented or wrote about BioChef somewhere? <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://github.com/ieeta-pt/biochef-app/issues" target="_blank" rel="noreferrer">Open an issue</a> and we'll add it here.
+        Presented or wrote about BioChef somewhere? <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://github.com/ieeta-pt/BiochefPage/issues" target="_blank" rel="noreferrer">Open an issue</a> and we'll add it here.
       </p>
     </div>
   </section>
