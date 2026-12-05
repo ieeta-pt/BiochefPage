@@ -56,7 +56,7 @@ Source of trust: signed bundles in the Registry.
 
 **The problem — tools are hard to share and trust.** Most bioinformatics tools require local installs, native toolchains, and trust in opaque container images. End users like clinicians, students, and reviewers can't easily inspect or run them, and reproducibility suffers.
 
-**The solution — Recipe → Hub → Registry → browser.** A YAML recipe declares the tool. `biochef-hub` validates, builds (WASM via Emscripten/biowasm), tests, generates SBOM + SLSA, signs with cosign, and publishes a signed bundle to `registry.biochef.app`. The static BioChef web app then loads it by digest and runs it client-side. No servers, no uploads.
+**The solution — Recipe → Hub → Registry → browser.** A YAML recipe declares the tool. `biochef-hub` validates, builds (WASM via Emscripten/biowasm), tests, generates SBOM + SLSA, signs with cosign, and publishes a signed bundle to `registry.biochef.app`. The static BioChef web app then loads it by digest and runs it client-side, with nothing uploaded. Where the data cannot leave its site, the BioChef agent, in development, runs the same signed tools there.
 
 ### Use cases
 
@@ -83,7 +83,8 @@ Source of trust: signed bundles in the Registry.
 Four pieces ship today: YAML recipes in Git, the Hub CI that signs and publishes, the BioChef Registry, and the static web app that runs every tool as WebAssembly in your browser. A fifth, the BioChef agent, runs the same signed tools next to the data and is in development.
 
 Live components: Recipes · Hub · Registry · Web app.
-Build chain: Emscripten · biowasm · cosign.
+In development: BioChef agent · coordinator.
+Build chain: Emscripten · native · cosign · SLSA.
 Distribution: `registry.biochef.app`.
 
 ### The path a tool travels (four stations, left to right)
@@ -94,18 +95,17 @@ Distribution: `registry.biochef.app`.
 
 **03 · Distribute — BioChef Registry.** Content-addressable OCI bundles at `registry.biochef.app`: `bundle.json`, WASM/JS layers, SBOM, signature. → fetch by digest (dashed = runtime).
 
-**04 · Runtime — BioChef web app.** Static SPA fetches tools by digest, verifies the signature, and runs them as WebAssembly inside your browser tab.
+**04 · Runtime — BioChef web app.** The static web app fetches tools by digest, checks the signature and every digest, and runs them as WebAssembly inside your browser tab.
 
 Every artifact is content-addressable · every step is signed.
 
 ### Component details
 
-**Recipes & Hub.** Recipes declare tools/workflows; Hub validates, signs, and bundles them for Registry. Schema validation against the BioChef recipe schema; each built tool is run on the example input of its data types. Builds with Emscripten/biowasm (WASM) or as a native tarball; generates SBOM and SLSA attestation. Pushes the bundle to the BioChef Registry, signs it with keyless cosign and attaches SLSA provenance, then republishes the signed `index.json` catalogue. Author YAML in `biochef-recipes` under `recipes/<tool>/biochef.yaml`; validate before opening a PR. Keep inputs/outputs typed; CI runs each tool on the example input of its data types. The reusable workflows live in `biochef-hub/.github/workflows/validate-recipes.yml` (PR validation) and `publish-recipes.yml` (build + publish on merge).
+**Recipes & Hub.** Recipes declare tools/workflows; Hub validates, signs, and bundles them for Registry. Validates each recipe against the BioChef schema, then builds it for WebAssembly (Emscripten, or a biowasm port) and, when the recipe has a native build script, for Linux. Pins the source to one commit. Changes BioChef needs are patch files listed in the recipe, applied by the Hub and recorded; libraries a build fetches are declared with commit and licence, and recorded with every licence file in the SBOM. Sets the build clock to the source commit's time, so two builds of the same commit give the same bytes. Runs every operation on the example input of its data types, as WebAssembly in Node.js when the tool has no native build. After merge, pushes the bundle to the BioChef Registry, signs it with keyless cosign, attaches SLSA provenance, checks the publisher's own signature on every digest, and republishes the signed catalogue. Recipes live in `biochef-recipes` under `recipes/<tool>/biochef.yaml`, next to their build scripts and patches. A pull request only validates and builds the recipes it changes. The reusable workflows are `validate-recipes.yml` (pull requests), `publish-recipes.yml` (after merge) and `monitor-registry.yml` (the hourly check), all in `biochef-hub/.github/workflows/`.
 
-**Registry & Catalog.** The BioChef Registry, live at `registry.biochef.app`, stores signed OCI artifacts (`bundle.json` + WASM/JS layers + SBOM) and the signed `index.json` that lists every published tool by digest. Each tool version is content-addressable: pulled by digest, not by mutable tag. The Hub signs every bundle with keyless cosign, and signs the top-level `index.json` catalogue (ES256) only after verifying those signatures and the SLSA provenance. WASM and JS assets are served as plain HTTPS so the browser app can stream them. Treat each version as immutable; promote new builds, never overwrite digests. The browser checks the catalogue signature and every digest itself before running a tool; cosign and SLSA are verified by the Hub before the catalogue is signed. Use the signed `index.json` as the source of truth for what is publishable.
+**Registry & Catalog.** The BioChef Registry, live at `registry.biochef.app` (https://registry.biochef.app), stores one signed OCI artifact per operation (`bundle.json`, the WebAssembly and JavaScript files, the native binary when there is one, the licence, the build evidence and the SBOM, with the signature and SLSA provenance attached to it), plus the catalogue: an `index.json` in `biochef-plugins-index`, signed with ES256, that lists every operation by digest. Each operation version is content-addressable: the app and the agent pull it by digest, never by a tag that can move. The Hub signs every bundle with keyless cosign, and signs the catalogue only after checking those signatures, the SBOM attestation and the SLSA provenance. The result of each check is written into the catalogue. Every hour, a job outside the registry checks, without credentials, that it still serves what the signed catalogue says and that no older catalogue has replaced it. Treat each version as immutable; a new build gets a new version and a new digest. To pull a bundle yourself, use ORAS with the digest from the catalogue, and check it with `cosign verify`. The catalogue is the source of truth for what is published; the Tools page (/tools) of this site is built from it.
 
-**UI & WASM Runtime.** The BioChef web app, a static React/Webpack SPA, runs every published bioinformatics tool entirely in the browser via WebAssembly. Has a Tools page for single-tool runs and a Workflow page for DAG-style chains. Loads tools by digest from the BioChef Registry; aioli/biowasm boots them in a Web Worker. Before showing any tool, the app checks the catalogue's signature against a public key pinned in the app and keeps only entries that passed the publication checks; before running one, it checks the SHA-256 of the OCI manifest, the bundle, the JavaScript and the WebAssembly. A tool that fails is not offered. Detects input data type (FASTA, FASTQ, Multi-FASTA, DNA, RNA, amino acids, BAM, SAM, CRAM, VCF, BCF, BED, GFF, JSON, LIST, …) and filters compatible tools. DAG editor re-executes downstream steps on parameter change; workflows can be exported and imported as JSON. The app bundles no WebAssembly of its own: every tool, GTO included, comes from the registry. Each recipe names the Emscripten version it builds with, and Hub CI installs that version. Outputs stream live to the Output panel; inspect intermediate steps without re-running the whole pipeline. The whole app is static. Host it from any CDN or GitHub Pages.
-
+**UI & WASM Runtime.** The BioChef web app, a static React and Material UI app built with Webpack, runs every published tool in the browser as WebAssembly. It has a Tools page for one tool at a time and a Workflow page for chains of tools. Reads the catalogue, checks its signature with a public key built into the app, and keeps only entries that passed the publication checks. Before running a tool, checks the registry's reply against the expected digest, then the SHA-256 of the bundle, the JavaScript, the WebAssembly and any data file. A tool that fails is not offered, and the app says why. Runs each workflow step in a fresh Web Worker with a module of its own (Aioli), as a tool would run in a new process. Detects the type of the input data and offers only the tools that accept it. Re-runs the steps after a changed parameter; workflows export to and import from one JSON file. The app bundles no WebAssembly of its own: every tool, GTO included, comes from the registry. Everything runs on your machine; nothing is uploaded. Host the app from any static web server.
 
 ### What is checked, and where
 
@@ -186,44 +186,119 @@ Sharing: one workflow file (JSON).
 
 **Headline:** For Developers.
 
-Write a YAML recipe, push it through the Hub CI, and your tool ends up signed in `registry.biochef.app` and runnable from the BioChef web app.
+Write a YAML recipe and the Hub CI builds, tests, signs and publishes your tool to `registry.biochef.app`, where the web app and the BioChef agent pick it up.
 
 Hub CLI: Python, reusable GitHub workflow.
 Recipes: `biochef.yaml` in Git.
-Local dev: clone the SPA, `npm start`.
+Local dev: clone the app, `npm start`.
+Agent: Python 3.11 to 3.14, `./run.sh`.
 
-### Three ways in (pick a path, get to a running BioChef in under five minutes)
+### Four ways in
 
-**Step 01 · Author — write a new recipe.** Author a YAML recipe in your own repo. The Hub workflow validates, signs, and publishes it for you.
-1. Fork `biochef-recipes` and create `recipes/<tool>/biochef.yaml`.
-2. Run `hub validate` on it. CI also runs each built tool on the example input of its data types, so declare the types carefully.
-3. Open a PR. The reusable Hub workflow runs validate → build → test → SBOM. After merge it publishes, signs with cosign, attaches SLSA provenance and republishes the signed catalogue.
-Recipes repo: <https://github.com/ieeta-pt/biochef-recipes> · Hub CI: <https://github.com/ieeta-pt/biochef-hub>
+**Add a tool: Write a recipe.** A tool is a `biochef.yaml` recipe plus its build scripts. The Hub builds, tests, signs and publishes it.
+1. Fork `biochef-recipes` and add `recipes/<tool>/biochef.yaml`, pinned to one commit of the tool’s source, with `build-wasm.sh` and, for the agent, `build-native.sh`.
+2. List any change to the source as a patch file, and any library a build script fetches as a dependency with its commit and licence.
+3. Declare the data types of every input and output: CI runs each operation on the example input of its types.
+4. Open a pull request. The Hub validates, builds and tests the recipes it changes, and generates the SBOM. After merge it publishes, signs and updates the catalogue.
+To run the Hub yourself: `cd hub`, install `requirements.txt`, then `python hub.py validate path/to/biochef.yaml`, `build` and `test`. Building needs emsdk, which `build` sets to the version the recipe asks for, and Node.js to test.
+<https://github.com/ieeta-pt/biochef-recipes>
 
-**Step 02 · Run — run the BioChef app locally.** Clone the SPA, install deps, and serve it with the dev server. No backend required.
-1. `git clone https://github.com/ieeta-pt/biochef-app` and `npm install`.
-2. No Emscripten needed: the app bundles no WebAssembly of its own and loads every tool, GTO included, from the registry. Each recipe names the Emscripten version it builds with, and Hub CI installs that version.
-3. `npm start` and open `http://localhost:8082`.
-Or `docker compose -f docker-compose.dev.yml up`: the app plus an empty local registry. The `tools` profile adds the Hub to publish recipes into it.
+**Run the app: Run the web app locally.** A static React app. It loads every tool from the registry, so there is nothing to compile.
+1. `git clone https://github.com/ieeta-pt/biochef-app`, then `npm install` (Node.js 22.15 or later).
+2. `npm start` and open `http://localhost:8082`.
+3. Or `docker compose -f docker-compose.dev.yml up`: the app plus an empty local registry. The `tools` profile adds the Hub, to publish recipes into it.
+<https://github.com/ieeta-pt/biochef-app>
 
-**Step 03 · Inspect — pull a signed bundle.** Tools live in the BioChef Registry as content-addressable OCI bundles. The web app fetches them by digest at runtime; you can pull them with ORAS and verify them with cosign.
-1. Resolve a tool by digest in the signed `index.json` catalogue.
-2. Pull the OCI bundle (`bundle.json` + WASM/JS layers + SBOM) with ORAS.
-3. Verify the bundle's cosign signature and SLSA provenance; the web app itself checks the catalogue signature and every digest before running it.
-Hub CLI on GitHub: <https://github.com/ieeta-pt/biochef-hub>
+**Next to the data · in development: Run the agent.** The agent takes a workflow exported from the app, fetches its tools from the registry and runs it where it is deployed.
+1. `git clone https://github.com/ieeta-pt/biochef-agent`. It needs Python 3.11 to 3.14.
+2. Copy `example.env` to `.env` and set `BIOCHEF_PROFILE`: `dev` for a laptop, `server` or `tre` for a machine others can reach, which turn on bearer tokens, Apptainer containers and strict signature checks.
+3. `./run.sh` creates a virtualenv, installs the requirements and starts the API. Runs are also served at the GA4GH WES path.
+4. `./run-ui.sh --dev` opens the data manager’s page with a seeded database, on your own machine only.
+In `dev`, tools run on the host and signatures are not checked. Use `server` or `tre` anywhere data matters.
+<https://github.com/ieeta-pt/biochef-agent>
 
-Running tools next to the data instead? biochef-agent (<https://github.com/ieeta-pt/biochef-agent>): `./run.sh`, configured through `example.env`, with `BIOCHEF_PROFILE` set to `dev`, `server` or `tre`. The data manager's page starts with `./run-ui.sh`, or `./run-ui.sh --dev` for a seeded demo on your own machine.
+**Check a tool: Pull and verify a bundle.** Every operation is an OCI artifact in `registry.biochef.app`, listed by digest in the signed catalogue.
+1. Find the operation’s digest in the catalogue (`biochef-plugins-index`), or on the Tools page (/tools).
+2. Pull it with ORAS by that digest: `bundle.json`, the WebAssembly and JavaScript, the native binary when there is one, the licence, the build evidence and the SBOM.
+3. Check it with `cosign verify` against the identity of `publish-recipes.yml` on `biochef-hub`, and its SLSA provenance.
+<https://github.com/ieeta-pt/biochef-hub>
 
 ### Snippets (what the code looks like)
 
-A recipe in YAML, the Hub CLI run, and an exported workflow.
+A real recipe, the Hub commands CI runs, and a workflow exported from the app.
 
-**YAML recipe:**
+**For Developers' }]}
+    meta={[
+      { label: 'Hub CLI', value: 'Python, reusable GitHub workflow' },
+      { label: 'Recipes', value: '<code class="font-mono text-sm">biochef.yaml</code> in Git' },
+      { label: 'Local dev', value: 'Clone the app, <code class="font-mono text-sm">npm start</code>' },
+      { label: 'Agent', value: 'Python 3.11 to 3.14, <code class="font-mono text-sm">./run.sh</code>' }
+    ]}
+  />
+
+  <!-- Quickstarts: one card per way into BioChef -->
+  <section class="section">
+    <div class="container-main">
+      <SectionHeader
+        kicker="Quickstarts"
+        title="Four ways in"
+        subtitle="Add a tool, run the app on your machine, run the agent next to your data, or check a published tool yourself."
+      />
+
+      <div class="grid md:grid-cols-2 gap-5">
+        {paths.map((path) => (
+          <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
+            <p class={`text-[10px] font-semibold tracking-[0.12em] uppercase mb-3 ${path.tone}`}>{path.kicker}</p>
+            <h3 class="text-lg font-medium text-text mb-2 tracking-tight">{path.title}</h3>
+            <p class="text-sm text-text-secondary mb-5 leading-relaxed" set:html={path.lede} />
+            <ol class="text-sm text-text-secondary space-y-2.5 mb-5">
+              {path.steps.map((step, i) => (
+                <li class="flex items-start gap-3">
+                  <span class={`shrink-0 w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-semibold ${path.badge}`}>{i + 1}</span>
+                  <span class="leading-snug" set:html={step} />
+                </li>
+              ))}
+            </ol>
+            {path.note && <p class="text-xs text-text-tertiary mb-5 leading-relaxed" set:html={path.note} />}
+            <a
+              class={`mt-auto inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${path.tone}`}
+              href={path.href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {path.linkLabel}
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Snippet Gallery -->
+  <section class="section">
+    <div class="container-main">
+      <SectionHeader
+        kicker="Snippets"
+        title="What the code looks like"
+        subtitle="A real recipe, the Hub commands CI runs, and a workflow exported from the app."
+      />
+
+      <div class="max-w-3xl mx-auto">
+        <CodeTabs
+          client:load
+          tabs={[
+            {
+              id: 'yaml',
+              label: 'Recipe (wgsim):**
 ```yaml
 apiVersion: v1
 id: app.biochef.wgsim
 name: wgsim
-description: Simulate NGS reads from a reference FASTA.
+description: Whole-genome simulation of NGS reads from a reference FASTA, with configurable error rate, indels and substitutions.
 version: 0.3.1-bc.1
 homepage: https://github.com/lh3/wgsim
 license:
@@ -240,8 +315,9 @@ build:
   wasm:
     strategy: emscripten
     emscripten:
-      emscriptenVersion: 4.0.18
+      outputDir: .
       buildScript: build-wasm.sh
+      emscriptenVersion: 4.0.18
   native:
     buildScript: build-native.sh
     buildTools: [gcc]
@@ -252,46 +328,100 @@ operations:
     name: Simulate (wgsim)
     category: Genomic Operations
     bin: wgsim
-    description: Simulate paired-end reads
+    description: Simulate paired-end short reads from a reference FASTA
     io:
       inputs:
-        - { name: ref, types: [FASTA], mode: file }
+        - { name: ref, types: [FASTA, Multi-FASTA], mode: file }
       outputs:
-        - { name: out1, types: [FASTQ], mode: file, flag: "", filename: "read1.fq" }
-        - { name: out2, types: [FASTQ], mode: file, flag: "", filename: "read2.fq" }
+        - { name: out1, types: [FASTQ], mode: file, flag: "" }
+        - { name: out2, types: [FASTQ], mode: file, flag: "" }
+        - { name: mutations, types: [TEXT], mode: stdout }
     parameters:
-      - { name: num_pairs, type: integer, flag: -N }
+      - { name: error_rate, type: float, flag: -e }
+      - { name: outer_distance, type: integer, flag: -d }
+      - { name: std_dev, type: integer, flag: -s }
+      - { name: num_pairs, type: integer, flag: -N, required: true, default: "1000" }
+      - { name: read1_length, type: integer, flag: "-1" }
+      - { name: read2_length, type: integer, flag: "-2" }
+      - { name: mutation_rate, type: float, flag: -r }
+      - { name: indel_fraction, type: float, flag: -R }
+      - { name: indel_extend_prob, type: float, flag: -X }
       - { name: seed, type: integer, flag: -S }
+      - { name: max_ambiguous_frac, type: float, flag: -A }
+      - { name: haplotype, type: flag, flag: -h }
 ```
 
-**CLI usage:**
+**Hub commands:**
 ```bash
-# On every pull request
-$ python hub/hub.py validate recipes/wgsim/biochef.yaml
-$ python hub/hub.py build
-$ python hub/hub.py test
-$ python hub/hub.py sbom && python hub/hub.py sbom-check
+# From biochef-hub/hub, on every pull request
+$ python hub.py validate path/to/recipes/wgsim/biochef.yaml
+$ python hub.py build
+$ python hub.py test --seed 3986
+$ python hub.py sbom && python hub.py sbom-check
 
 # After merge, in CI only (keyless cosign, SLSA, signed catalogue)
-$ python hub/hub.py publish --registry registry.biochef.app
-$ python hub/hub.py sign-attest --policy … --expected-hub-commit …
-$ python hub/hub.py verify-attestations --policy … --expected-hub-commit …
-$ python hub/hub.py publish-catalog --registry registry.biochef.app --policy … --slsa-verification-report …
+$ python hub.py publish --registry registry.biochef.app
+$ python hub.py sign-attest --policy … --expected-hub-commit …
+$ python hub.py verify-attestations --policy … --expected-hub-commit …
+$ python hub.py publish-catalog --registry registry.biochef.app --policy … --slsa-verification-report …
+
+# Every hour, from outside the registry
+$ python hub.py monitor-registry --registry registry.biochef.app --policy … --catalog-public-jwk …
 ```
 
-**Workflow JSON:**
+**Workflow (find genes):**
 ```json
 {
   "nodes": [
-    { "id": "in",  "type": "inputWorkflowNode",  "position": { "x": 50,  "y": 120 }, "data": { "label": "Input" } },
-    { "id": "rev", "type": "workflowNode",       "position": { "x": 350, "y": 120 }, "data": { "label": "Fasta Reverse (GTO)", "paramValues": {} } },
-    { "id": "out", "type": "outputWorkflowNode", "position": { "x": 650, "y": 120 }, "data": { "label": "Output" } }
+    {
+      "id": "input-1791684818584",
+      "type": "inputWorkflowNode",
+      "position": {"x": 0, "y": 0},
+      "data": {"label": "Input"}
+    },
+    {
+      "id": "prodigal.predict-1791684858599",
+      "type": "workflowNode",
+      "position": {"x": 0, "y": 100},
+      "data": {
+        "label": "Predict Genes (Prodigal)",
+        "repo": "biochef-plugins-prodigal.predict",
+        "paramValues": {
+          "output_format": {"enabled": false, "value": "gff"},
+          "mode": {"enabled": true, "value": "meta"},
+          "translation_table": {"enabled": false, "value": 11},
+          "closed_ends": {"enabled": false, "value": ""},
+          "mask_n_runs": {"enabled": false, "value": ""},
+          "full_motif_scan": {"enabled": false, "value": ""},
+          "quiet": {"enabled": false, "value": ""}
+        }
+      }
+    },
+    {
+      "id": "output-1791684861912",
+      "type": "outputWorkflowNode",
+      "position": {"x": -170, "y": 210},
+      "data": {"label": "Output"}
+    }
   ],
   "edges": [
-    { "id": "e1", "type": "workflowEdge", "source": "in",  "sourceHandle": "out", "target": "rev", "targetHandle": "in" },
-    { "id": "e2", "type": "workflowEdge", "source": "rev", "sourceHandle": "out", "target": "out" }
+    {
+      "source": "input-1791684818584",
+      "sourceHandle": "out",
+      "target": "prodigal.predict-1791684858599",
+      "targetHandle": "input",
+      "type": "workflowEdge",
+      "id": "xy-edge__input-1791684818584out-prodigal.predict-1791684858599input"
+    },
+    {
+      "source": "prodigal.predict-1791684858599",
+      "sourceHandle": "out",
+      "target": "output-1791684861912",
+      "type": "workflowEdge",
+      "id": "xy-edge__prodigal.predict-1791684858599out-output-1791684861912"
+    }
   ],
-  "viewport": { "x": 0, "y": 0, "zoom": 1 }
+  "viewport": {"x": 390, "y": 240, "zoom": 1.3}
 }
 ```
 
@@ -299,32 +429,24 @@ $ python hub/hub.py publish-catalog --registry registry.biochef.app --policy …
 
 ## Community & Roadmap (/community)
 
-**Headline:** Community & Roadmap.
+**Headline:** Community & roadmap.
 
-Track project progress, explore what is coming next, and meet the team behind BioChef.
+Where BioChef is going, who builds it, and how to take part.
 
-Live since: 2024 (web app) · 2025 (Hub).
 Built by: IEETA · University of Aveiro.
 License: Apache-2.0 (code) · CC-BY 4.0 (paper).
-
-### Project status
-
-The web app, Hub CI, and Registry are live today. Agent mode and federated studies are in active development; workflow aggregation is next. Federated learning is on the longer roadmap.
-
-- **Live — BioChef web app.** Tools page + Workflow page; bioinformatics tools (GTO, minimap2, samtools, bcftools, bedtools, seqtk, muscle, kalign, fasttree, ivar, prodigal, mummer4, fastp, and more) running in WebAssembly via biowasm.
-- **Live — biochef-hub + Registry.** Reusable GitHub workflow signs and publishes recipes to `registry.biochef.app`. Every hour, a check from outside confirms the registry still serves what the signed catalogue says.
-- **In development — Agent mode.** BioChef Agent runs signed bundles outside the browser, next to the data. Already working: steps run in containers (Apptainer) with no network; a strict mode refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out; runs can be submitted through the GA4GH WES API, by callers identified with a bearer token or a GA4GH Passport; every state a run reaches can go to an audit trail; logs stream live and each run records how it was produced. New: a page for a node's data manager, where study and workflow versions are approved or refused, each request is checked, datasets are bound to folders, and each run's outputs are released or withheld, with every decision signed by the node.
+Funding: ELIXIR HDTR · BioData.pt · FCT · EU.
 
 ### Roadmap
 
-- BioChef web app: Tools + Workflow pages [done]. A growing catalogue of bioinformatics tools (GTO, minimap2, samtools, bcftools, bedtools, seqtk, muscle, kalign, fasttree, ivar, prodigal, mummer4, fastp, and more) compiled to WebAssembly, in-browser DAG editor, workflow export and import. Live at biochef.app.
-- biochef-hub CI + signed Registry [done]. Reusable GitHub workflow that validates, builds and tests recipes, records every dependency a build fetches and every licence file, generates and checks an SBOM, publishes bundles to registry.biochef.app, signs them with cosign, attaches SLSA provenance, and publishes a signed catalogue that the web app verifies. Every hour, a check from outside confirms the registry still serves what that catalogue says.
-- biochef-recipes catalog growth [in progress]. Expand the public recipe catalogue with more tools, more contributors, and richer metadata. Many tools are now built from their authors' source code, for WebAssembly and natively. {{NATIVE}} of the {{RECIPES}} recipes also build natively, so the agent can run them outside the browser.
-- Agent mode [in progress]. Runtime that executes signed bundles outside the browser, next to the data, with the same provenance guarantees. Working today: containerised steps (Apptainer) with no network, a strict mode that refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, bearer-token or GA4GH Passport auth, stoppable runs, live logs, streamed large files, an audit trail and a provenance record per run, and a signed page for a node's data manager. Podman and Singularity runners are in development.
-- Workflow aggregation [planned]. Package multi-step workflows as first-class signed artifacts in the registry, alongside individual tools, so a whole pipeline becomes a single shareable recipe.
-- GA4GH standards in the agent [in progress]. The agent speaks GA4GH. In the agent today: runs submitted through the WES API, and callers identified by a GA4GH Passport, with each visa checked on its own. In review: data fetched by DRS URI from hosts named in advance.
-- Federated studies across nodes [in progress]. biochef-coordinator stores studies, each node's approvals and jobs, which agents fetch by polling, and relays signed and encrypted documents without reading any job payload or result. On each node, the data manager approves study and workflow versions, and members are identified through LS Login. The coordinator's API is defined, with mock answers for now, and the agent's client for it is in review.
-- TES, federated learning + server runtimes [planned]. A TES runner that sends each step to an institutional TES server, and a TES API through which a TRE's own engines send the node a task, are in development. Federated Aggregator + Silo Agents, htsget/refget connectors, MCP gateway and observability are designed, not yet built.
+- Web app [done]. Live at biochef.app: {{RECIPES}} tools running as WebAssembly in the browser, a workflow editor, and workflows exported and shared as one file.
+- Hub CI and signed registry [done]. Every tool is built, tested, signed and published with its SBOM and SLSA provenance, and the registry is checked against the signed catalogue every hour.
+- More tools [in progress]. {{RECIPES}} tools today, {{NATIVE}} of them also built natively for the agent, many from their authors' own source.
+- Agent: runs next to the data [in progress]. Runs the same signed tools in containers with no network, with a page where a node's data manager signs every decision. Podman and Singularity runners are in development.
+- GA4GH standards in the agent [in progress]. WES and Passports work today; fetching data by DRS URI is in review.
+- Studies across several nodes [in progress]. A coordinator holds studies, approvals and jobs, and relays signed, encrypted documents it cannot read. Its API is defined, with mock answers for now.
+- Workflows as signed artifacts [planned]. Publish a whole workflow to the registry, signed like a single tool.
+- TES, federated learning and more [planned]. A TES runner and a TES API are in development. Federated learning, htsget and refget, an MCP gateway and observability are designed, not built.
 
 ### Team (research team at IEETA, University of Aveiro)
 
@@ -334,20 +456,28 @@ The web app, Hub CI, and Registry are live today. Agent mode and federated studi
 - **Miguel Reis** — Developer.
 - **João Roldão** — Developer.
 - **André Alves** — MSc student · Developer.
-- **Rafael Chuva** — MSc student · Federated learning in TREs (IST).
+- **Rafael Chuva** — MSc student · Federated learning.
 - **Joaquim Rosa** — Original author of the BioChef SPA. <https://github.com/JakeRosa>
 
 ### Citation
 
-Published in BMC Bioinformatics · 2026. Rosa, J., Andrade, J., Silva, J. M., & Oliveira, J. L. (2026). *Biochef: a client-side WebAssembly-based workflow builder for genomic data analysis.* BMC Bioinformatics. DOI: [10.1186/s12859-026-06431-1](https://doi.org/10.1186/s12859-026-06431-1). Open access. CC-BY 4.0. BioChef code is released under the MIT License.
+Published in BMC Bioinformatics · 2026. Rosa, J., Andrade, J., Silva, J. M., & Oliveira, J. L. (2026). *Biochef: a client-side WebAssembly-based workflow builder for genomic data analysis.* BMC Bioinformatics. DOI: [10.1186/s12859-026-06431-1](https://doi.org/10.1186/s12859-026-06431-1). Open access. CC-BY 4.0. BioChef code is released under the Apache License 2.0.
 
 Funding: BioChef is Work Package 4 of the ELIXIR Commissioned Service on Human Data and Translational Research (HDTR) 2027/28, after HDTR 2024 (WP6, Fed-A-Crate). Also supported by BioData.pt | ELIXIR Portugal, the IEETA strategic project Browser-First Federated Genomics Toolkit, FCT ([UID/PRR/00127/2025](https://doi.org/10.54499/UID/PRR/00127/2025), [2023.14342.CPCA.A1](https://doi.org/10.54499/2023.14342.CPCA.A1)) and the European Commission (Genomic Data Infrastructure, grant 101081813).
 
 ### Get involved
 
-- **Repositories.** ieeta-pt/biochef-app · ieeta-pt/biochef-hub · ieeta-pt/biochef-recipes · ieeta-pt/biochef-agent · ieeta-pt/biochef-coordinator · ieeta-pt/biochef-infra · registry.biochef.app
-- **Issues & Discussions.** BioChef issues · biochef-hub issues
-- **Contributing.** See `CONTRIBUTING.md` in the BioChef repo for code style, build, and test guidance.
+Everything happens on GitHub: open an issue, start a discussion, or send a pull request.
+
+- **biochef-app** (<https://github.com/ieeta-pt/biochef-app>): The web app at biochef.app.
+- **biochef-recipes** (<https://github.com/ieeta-pt/biochef-recipes>): One YAML recipe per tool.
+- **biochef-hub** (<https://github.com/ieeta-pt/biochef-hub>): Builds, tests, signs and publishes the recipes.
+- **biochef-agent** (<https://github.com/ieeta-pt/biochef-agent>): Runs workflows next to the data. In development.
+- **biochef-coordinator** (<https://github.com/ieeta-pt/biochef-coordinator>): Studies, approvals and jobs across nodes. In development.
+- **biochef-infra** (<https://github.com/ieeta-pt/biochef-infra>): Every repository in one place, the system docs and the contributing rules.
+- **BiochefPage** (<https://github.com/ieeta-pt/BiochefPage>): This site.
+
+The rules for every repository are in <https://github.com/ieeta-pt/biochef-infra/blob/master/CONTRIBUTING.md>.
 
 ---
 

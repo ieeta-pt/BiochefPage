@@ -7,6 +7,28 @@ import { getCatalogStats } from '../utils/catalog';
 
 const catalog = await getCatalogStats();
 
+
+const roadmap = [
+  { id: 'spa', label: 'Web app', status: 'done', description: `Live at biochef.app: ${catalog.recipes} tools running as WebAssembly in the browser, a workflow editor, and workflows exported and shared as one file.` },
+  { id: 'hub', label: 'Hub CI and signed registry', status: 'done', description: 'Every tool is built, tested, signed and published with its SBOM and SLSA provenance, and the registry is checked against the signed catalogue every hour.' },
+  { id: 'recipes', label: 'More tools', status: 'in-progress', description: `${catalog.recipes} tools today, ${catalog.native} of them also built natively for the agent, many from their authors' own source.` },
+  { id: 'agent', label: 'Agent: runs next to the data', status: 'in-progress', description: 'Runs the same signed tools in containers with no network, with a page where a node’s data manager signs every decision. Podman and Singularity runners are in development.' },
+  { id: 'ga4gh', label: 'GA4GH standards in the agent', status: 'in-progress', description: 'WES and Passports work today; fetching data by DRS URI is in review.' },
+  { id: 'federation', label: 'Studies across several nodes', status: 'in-progress', description: 'A coordinator holds studies, approvals and jobs, and relays signed, encrypted documents it cannot read. Its API is defined, with mock answers for now.' },
+  { id: 'aggregation', label: 'Workflows as signed artifacts', status: 'planned', description: 'Publish a whole workflow to the registry, signed like a single tool.' },
+  { id: 'fl', label: 'TES, federated learning and more', status: 'planned', description: 'A TES runner and a TES API are in development. Federated learning, htsget and refget, an MCP gateway and observability are designed, not built.' }
+];
+
+const repos = [
+  { name: 'biochef-app', what: 'The web app at biochef.app.' },
+  { name: 'biochef-recipes', what: 'One YAML recipe per tool.' },
+  { name: 'biochef-hub', what: 'Builds, tests, signs and publishes the recipes.' },
+  { name: 'biochef-agent', what: 'Runs workflows next to the data. In development.' },
+  { name: 'biochef-coordinator', what: 'Studies, approvals and jobs across nodes. In development.' },
+  { name: 'biochef-infra', what: 'Every repository in one place, the system docs and the contributing rules.' },
+  { name: 'BiochefPage', what: 'This site.' }
+];
+
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
 ---
@@ -14,122 +36,30 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
 <BaseLayout title="Community · BioChef" description="BioChef project status, roadmap, team, and how to cite and contribute.">
   <PageHero
     kicker="Community"
-    title="Community & Roadmap"
-    subtitle="Track project progress, explore what is coming next, and meet the team behind BioChef."
-    crumbs={[{ label: 'Community / Roadmap' }]}
+    title="Community & roadmap"
+    subtitle="Where BioChef is going, who builds it, and how to take part."
+    crumbs={[{ label: 'Community' }]}
     meta={[
-      { label: 'Live since', value: '2024 (web app) · 2025 (Hub)' },
       { label: 'Built by', value: 'IEETA · University of Aveiro' },
-      { label: 'License', value: 'Apache-2.0 (code) · CC-BY 4.0 (paper)' }
+      { label: 'License', value: 'Apache-2.0 (code) · CC-BY 4.0 (paper)' },
+      { label: 'Funding', value: 'ELIXIR HDTR · BioData.pt · FCT · EU' }
     ]}
   />
-
-  <!-- Project Status -->
-  <section class="section">
-    <div class="container-main">
-      <SectionHeader
-        kicker="Status"
-        title="Project status"
-        subtitle="The web app, Hub CI, and Registry are live today. Agent mode and federated studies are in active development; workflow aggregation is next. Federated learning is on the longer roadmap."
-      />
-
-      <div class="grid-3">
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-brand"></span>
-            <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-brand-dark">Live</span>
-          </div>
-          <h3 class="text-lg font-medium text-text mb-2 tracking-tight">BioChef web app</h3>
-          <p class="text-sm text-text-secondary leading-relaxed">Tools page + Workflow page; bioinformatics tools (GTO, minimap2, samtools, bcftools, bedtools, seqtk, muscle, kalign, fasttree, ivar, prodigal, mummer4, fastp, and more) running in WebAssembly via biowasm.</p>
-        </article>
-
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-brand"></span>
-            <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-brand-dark">Live</span>
-          </div>
-          <h3 class="text-lg font-medium text-text mb-2 tracking-tight">biochef-hub + Registry</h3>
-          <p class="text-sm text-text-secondary leading-relaxed">Reusable GitHub workflow signs and publishes recipes to <code>registry.biochef.app</code>. Every hour, a check from outside confirms the registry still serves what the signed catalogue says.</p>
-        </article>
-
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 animate-ping"></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent"></span>
-            </span>
-            <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-accent-800">In development</span>
-          </div>
-          <h3 class="text-lg font-medium text-text mb-2 tracking-tight">Agent mode</h3>
-          <p class="text-sm text-text-secondary leading-relaxed">BioChef Agent runs signed bundles outside the browser, next to the data. Already working: steps run in containers (Apptainer) with no network; a strict mode refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out; runs can be submitted through the GA4GH WES API, by callers identified with a bearer token or a GA4GH Passport; every state a run reaches can go to an audit trail; logs stream live and each run records how it was produced. New: a page for a node's data manager, where study and workflow versions are approved or refused, each request is checked, datasets are bound to folders, and each run's outputs are released or withheld, with every decision signed by the node.</p>
-        </article>
-      </div>
-    </div>
-  </section>
 
   <!-- Roadmap -->
   <section class="section">
     <div class="container-main">
       <SectionHeader
         kicker="Roadmap"
-        title="What is next"
-        subtitle="Planned milestones and current progress."
+        title="Where BioChef is going"
+        subtitle="What is done, what is being built, and what comes after."
       />
 
       <div class="max-w-2xl mx-auto">
         <div class="card card-padding">
           <RoadmapTimeline
             client:visible
-            items={[
-              {
-                id: 'spa',
-                label: 'BioChef web app: Tools + Workflow pages',
-                description: `A catalogue of ${catalog.recipes} signed bioinformatics recipes (GTO, minimap2, bcftools, bedtools, samtools, seqtk, muscle, kalign, fasttree, ivar, prodigal, mummer4, fastp, and more) compiled to WebAssembly, in-browser DAG editor, workflow export and import. Live at biochef.app.`,
-                status: 'done'
-              },
-              {
-                id: 'hub',
-                label: 'biochef-hub CI + signed Registry',
-                description: 'Reusable GitHub workflow that validates, builds and tests recipes, records every dependency a build fetches and every licence file, generates and checks an SBOM, publishes bundles to registry.biochef.app, signs them with cosign, attaches SLSA provenance, and publishes a signed catalogue that the web app verifies. Every hour, a check from outside confirms the registry still serves what that catalogue says.',
-                status: 'done'
-              },
-              {
-                id: 'recipes',
-                label: 'biochef-recipes catalog growth',
-                description: `Expand the public recipe catalogue with more tools, more contributors, and richer metadata. Many tools are now built from their authors' source code, for WebAssembly and natively. ${catalog.native} of the ${catalog.recipes} recipes also build natively, so the agent can run them outside the browser.`,
-                status: 'in-progress'
-              },
-              {
-                id: 'agent',
-                label: 'Agent mode',
-                description: "Runtime that executes signed bundles outside the browser, next to the data, with the same provenance guarantees. Working today: containerised steps (Apptainer) with no network, a strict mode that refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, bearer-token or GA4GH Passport auth, stoppable runs, live logs, streamed large files, an audit trail and a provenance record per run, and a signed page for a node's data manager. Podman and Singularity runners are in development.",
-                status: 'in-progress'
-              },
-              {
-                id: 'aggregation',
-                label: 'Workflow aggregation',
-                description: 'Package multi-step workflows as first-class signed artifacts in the registry, alongside individual tools, so a whole pipeline becomes a single shareable recipe.',
-                status: 'planned'
-              },
-              {
-                id: 'ga4gh',
-                label: 'GA4GH standards in the agent',
-                description: 'The agent speaks GA4GH. In the agent today: runs submitted through the WES API, and callers identified by a GA4GH Passport, with each visa checked on its own. In review: data fetched by DRS URI from hosts named in advance.',
-                status: 'in-progress'
-              },
-              {
-                id: 'federation',
-                label: 'Federated studies across nodes',
-                description: "biochef-coordinator stores studies, each node's approvals and jobs, which agents fetch by polling, and relays signed and encrypted documents without reading any job payload or result. On each node, the data manager approves study and workflow versions, and members are identified through LS Login. The coordinator's API is defined, with mock answers for now, and the agent's client for it is in review.",
-                status: 'in-progress'
-              },
-              {
-                id: 'fl',
-                label: 'TES, federated learning + server runtimes',
-                description: "A TES runner that sends each step to an institutional TES server, and a TES API through which a TRE's own engines send the node a task, are in development. Federated Aggregator + Silo Agents, htsget/refget connectors, MCP gateway and observability are designed, not yet built.",
-                status: 'planned'
-              }
-            ]}
+            items={roadmap}
           />
         </div>
       </div>
@@ -162,7 +92,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
               { initials: 'MR', name: 'Miguel Reis', role: 'Developer', tone: 'brand', active: true, url: 'https://github.com/MiguelReis23', photo: '/img/team/miguel-reis.webp' },
               { initials: 'JR', name: 'João Roldão', role: 'Developer', tone: 'brand', active: true, url: 'https://github.com/roldao04' },
               { initials: 'AA', name: 'André Alves', role: 'MSc student · Developer', tone: 'brand', active: true, url: 'https://github.com/Xxerd' },
-              { initials: 'RC', name: 'Rafael Chuva', role: 'MSc student · Federated learning in TREs (IST)', tone: 'brand', active: true }
+              { initials: 'RC', name: 'Rafael Chuva', role: 'MSc student · Federated learning', tone: 'brand', active: true }
             ]
           },
           {
@@ -276,170 +206,28 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
       <SectionHeader
         kicker="Get involved"
         title="Join the project"
-        subtitle="Open issues, discuss ideas, or open a pull request. Everything happens on GitHub."
+        subtitle="Everything happens on GitHub: open an issue, start a discussion, or send a pull request."
       />
 
-      <div class="grid-3">
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
-          <div class="inline-flex items-center justify-center w-10 h-10 mb-4 text-brand">
-            <svg class="w-6 h-6 text-brand" fill="currentColor" viewBox="0 0 24 24">
-              <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
-            </svg>
-          </div>
-          <h3 class="font-semibold text-text mb-3">Repositories</h3>
-          <ul class="space-y-2">
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://github.com/ieeta-pt/biochef-app"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ieeta-pt/biochef-app
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://github.com/ieeta-pt/biochef-hub"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ieeta-pt/biochef-hub
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://github.com/ieeta-pt/biochef-recipes"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ieeta-pt/biochef-recipes
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://github.com/ieeta-pt/biochef-agent"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ieeta-pt/biochef-agent
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://github.com/ieeta-pt/biochef-coordinator"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ieeta-pt/biochef-coordinator
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://github.com/ieeta-pt/biochef-infra"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ieeta-pt/biochef-infra
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://github.com/ieeta-pt/BiochefPage"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ieeta-pt/BiochefPage
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1"
-                href="https://registry.biochef.app"
-                target="_blank"
-                rel="noreferrer"
-              >
-                registry.biochef.app
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </li>
-          </ul>
-        </article>
-
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
-          <div class="inline-flex items-center justify-center w-10 h-10 mb-4 text-brand">
-            <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-            </svg>
-          </div>
-          <h3 class="font-semibold text-text mb-3">Issues &amp; Discussions</h3>
-          <ul class="space-y-2">
-            <li>
-              <a class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1" href="https://github.com/ieeta-pt/biochef-app/issues" target="_blank" rel="noreferrer">
-                BioChef issues
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-              </a>
-            </li>
-            <li>
-              <a class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1" href="https://github.com/ieeta-pt/biochef-hub/issues" target="_blank" rel="noreferrer">
-                biochef-hub issues
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-              </a>
-            </li>
-            <li>
-              <a class="text-sm text-text-secondary hover:text-brand transition-colors inline-flex items-center gap-1" href="https://github.com/ieeta-pt/biochef-recipes/issues" target="_blank" rel="noreferrer">
-                biochef-recipes issues
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-              </a>
-            </li>
-          </ul>
-        </article>
-
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
-          <div class="inline-flex items-center justify-center w-10 h-10 mb-4 text-brand">
-            <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-          </div>
-          <h3 class="font-semibold text-text mb-3">Contributing</h3>
-          <p class="text-sm text-text-secondary mb-3">
-            See <code>CONTRIBUTING.md</code> in the BioChef repo for code style, build, and test guidance.
-          </p>
-          <a class="text-sm text-brand-dark hover:text-brand-800 font-medium inline-flex items-center gap-1" href="https://github.com/ieeta-pt/biochef-app/blob/master/CONTRIBUTING.md" target="_blank" rel="noreferrer">
-            Read CONTRIBUTING.md
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-5xl mx-auto">
+        {repos.map((r) => (
+          <a
+            class="group bg-surface rounded-xl border border-border p-4 shadow-xs hover:border-brand/40 hover:shadow-card transition"
+            href={`https://github.com/ieeta-pt/${r.name}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <p class="font-mono text-sm font-semibold text-text group-hover:text-brand-dark">{r.name}</p>
+            <p class="mt-1 text-sm text-text-secondary">{r.what}</p>
           </a>
-        </article>
+        ))}
       </div>
+
+      <p class="mt-8 text-center text-sm text-text-secondary">
+        The rules for every repository are in
+        <a class="text-brand-dark underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-infra/blob/master/CONTRIBUTING.md" target="_blank" rel="noreferrer">CONTRIBUTING.md</a>.
+        Missing a tool? <a class="text-brand-dark underline underline-offset-2" href={withBase('/developers')}>Write a recipe for it</a>.
+      </p>
     </div>
   </section>
 </BaseLayout>

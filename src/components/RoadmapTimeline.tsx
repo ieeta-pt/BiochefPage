@@ -41,14 +41,14 @@ export default function RoadmapTimeline({ items }: { items: Item[] }) {
           return (
             <motion.div
               key={item.id}
-              className="flex gap-4"
+              className="flex gap-3"
               initial={{ opacity: 0, x: -10 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
             >
               {/* Status indicator */}
-              <div className="flex flex-col items-center pt-1.5">
+              <div className="flex flex-col items-center pt-1.5 w-[31px] shrink-0">
                 <div className={clsx('w-[10px] h-[10px] rounded-full ring-4 ring-surface z-10', config.dot)} />
               </div>
 

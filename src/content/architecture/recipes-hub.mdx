@@ -62,19 +62,21 @@ Recipes declare tools/workflows; Hub validates, signs, and bundles them for Regi
 </svg>
 
 ### Key behaviors
-- Schema validation against the BioChef recipe schema; each built tool is run on the example input of its data types.
-- Builds with Emscripten/biowasm (WASM) or as a native tarball; generates SBOM and SLSA attestation.
-- Pushes the bundle to the BioChef Registry, signs it with keyless cosign and attaches SLSA provenance, then republishes the signed <code>index.json</code> catalogue.
+- Validates each recipe against the BioChef schema, then builds it for WebAssembly (Emscripten, or a biowasm port) and, when the recipe has a native build script, for Linux.
+- Pins the source to one commit. Changes BioChef needs are patch files listed in the recipe, applied by the Hub and recorded; libraries a build fetches are declared with commit and licence, and recorded with every licence file in the SBOM.
+- Sets the build clock to the source commit's time, so two builds of the same commit give the same bytes.
+- Runs every operation on the example input of its data types, as WebAssembly in Node.js when the tool has no native build.
+- After merge, pushes the bundle to the BioChef Registry, signs it with keyless cosign, attaches SLSA provenance, checks the publisher's own signature on every digest, and republishes the signed catalogue.
 
 ### Practical tips
-- Author YAML in <code>biochef-recipes</code> under <code>recipes/&lt;tool&gt;/biochef.yaml</code>; validate before opening a PR.
-- Keep inputs/outputs typed; CI runs each tool on the example input of its data types.
-- The reusable workflows live in <code>biochef-hub/.github/workflows/validate-recipes.yml</code> (PR validation) and <code>publish-recipes.yml</code> (build + publish on merge).
+- Recipes live in <code>biochef-recipes</code> under <code>recipes/&lt;tool&gt;/biochef.yaml</code>, next to their build scripts and patches.
+- A pull request only validates and builds the recipes it changes.
+- The reusable workflows are <code>validate-recipes.yml</code> (pull requests), <code>publish-recipes.yml</code> (after merge) and <code>monitor-registry.yml</code> (the hourly check), all in <code>biochef-hub/.github/workflows/</code>.
 ```yaml
 apiVersion: v1
 id: app.biochef.wgsim
 name: wgsim
-description: Simulate NGS reads from a reference FASTA.
+description: Whole-genome simulation of NGS reads from a reference FASTA, with configurable error rate, indels and substitutions.
 version: 0.3.1-bc.1
 homepage: https://github.com/lh3/wgsim
 license:
@@ -91,8 +93,9 @@ build:
   wasm:
     strategy: emscripten
     emscripten:
-      emscriptenVersion: 4.0.18
+      outputDir: .
       buildScript: build-wasm.sh
+      emscriptenVersion: 4.0.18
   native:
     buildScript: build-native.sh
     buildTools: [gcc]
@@ -103,14 +106,25 @@ operations:
     name: Simulate (wgsim)
     category: Genomic Operations
     bin: wgsim
-    description: Simulate paired-end reads
+    description: Simulate paired-end short reads from a reference FASTA
     io:
       inputs:
-        - { name: ref, types: [FASTA], mode: file }
+        - { name: ref, types: [FASTA, Multi-FASTA], mode: file }
       outputs:
-        - { name: out1, types: [FASTQ], mode: file, flag: "", filename: "read1.fq" }
-        - { name: out2, types: [FASTQ], mode: file, flag: "", filename: "read2.fq" }
+        - { name: out1, types: [FASTQ], mode: file, flag: "" }
+        - { name: out2, types: [FASTQ], mode: file, flag: "" }
+        - { name: mutations, types: [TEXT], mode: stdout }
     parameters:
-      - { name: num_pairs, type: integer, flag: -N }
+      - { name: error_rate, type: float, flag: -e }
+      - { name: outer_distance, type: integer, flag: -d }
+      - { name: std_dev, type: integer, flag: -s }
+      - { name: num_pairs, type: integer, flag: -N, required: true, default: "1000" }
+      - { name: read1_length, type: integer, flag: "-1" }
+      - { name: read2_length, type: integer, flag: "-2" }
+      - { name: mutation_rate, type: float, flag: -r }
+      - { name: indel_fraction, type: float, flag: -R }
+      - { name: indel_extend_prob, type: float, flag: -X }
       - { name: seed, type: integer, flag: -S }
+      - { name: max_ambiguous_frac, type: float, flag: -A }
+      - { name: haplotype, type: flag, flag: -h }
 ```

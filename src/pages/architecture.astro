@@ -78,7 +78,8 @@ const agentParts = [
     crumbs={[{ label: 'Architecture' }]}
     meta={[
       { label: 'Live components', value: 'Recipes · Hub · Registry · Web app' },
-      { label: 'Build chain', value: 'Emscripten · biowasm · cosign' },
+      { label: 'In development', value: 'BioChef agent · coordinator' },
+      { label: 'Build chain', value: 'Emscripten · native · cosign · SLSA' },
       { label: 'Distribution', value: '<code class="font-mono text-sm">registry.biochef.app</code>' }
     ]}
   />
@@ -89,7 +90,7 @@ const agentParts = [
       <SectionHeader
         kicker="Shipped today"
         title="The path a tool travels"
-        subtitle="Four stations, left to right. Every artifact is content-addressable; every step is signed."
+        subtitle="Four stations, left to right, from a recipe to a tool running in your browser. Every artifact is content-addressable; every step is signed."
       />
 
       {/* Mobile (<md): vertical 4-station card timeline. The big anatomy SVG
@@ -133,7 +134,7 @@ const agentParts = [
         <article class="bg-surface rounded-xl border border-border p-5 shadow-card">
           <p class="text-[10px] font-semibold tracking-[0.12em] uppercase text-tertiary mb-2">04 · Runtime</p>
           <h3 class="text-base font-semibold text-text mb-1">BioChef web app</h3>
-          <p class="text-sm text-text-secondary">Static SPA fetches tools by digest, verifies the signature, and runs them as WebAssembly inside your browser tab.</p>
+          <p class="text-sm text-text-secondary">The static web app fetches tools by digest, checks the signature and every digest, and runs them as WebAssembly inside your browser tab.</p>
         </article>
 
         <p class="text-center text-[11px] text-text-tertiary pt-2">Every artifact is content-addressable · every step is signed</p>
