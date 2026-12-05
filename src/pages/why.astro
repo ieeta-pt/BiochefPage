@@ -75,7 +75,8 @@ const cases = [
             A YAML recipe declares the tool. <code>biochef-hub</code> validates, builds (WASM via
             Emscripten/biowasm), tests, generates SBOM + SLSA, signs with cosign, and publishes a
             signed bundle to <code>registry.biochef.app</code>. The static BioChef web app then
-            loads it by digest and runs it client-side. No servers, no uploads.
+            loads it by digest and runs it client-side, with nothing uploaded. Where the data cannot
+            leave its site, the BioChef agent, in development, runs the same signed tools there.
           </p>
         </article>
       </div>

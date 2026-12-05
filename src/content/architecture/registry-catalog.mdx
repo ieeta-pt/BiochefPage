@@ -1,5 +1,5 @@
 ### What it covers
-The BioChef Registry, live at <a href="https://registry.biochef.app" target="_blank" rel="noreferrer"><code>registry.biochef.app</code></a>, stores signed OCI artifacts (bundle.json + WASM/JS layers + SBOM) and the signed <code>index.json</code> that lists every published tool by digest.
+The BioChef Registry, live at <a href="https://registry.biochef.app" target="_blank" rel="noreferrer"><code>registry.biochef.app</code></a>, stores one signed OCI artifact per operation (<code>bundle.json</code>, the WebAssembly and JavaScript files, the native binary when there is one, the licence, the build evidence and the SBOM, with the signature and SLSA provenance attached to it), plus the catalogue: an <code>index.json</code> in <code>biochef-plugins-index</code>, signed with ES256, that lists every operation by digest.
 
 <svg viewBox="0 0 340 180" class="w-full h-auto block my-4" aria-hidden="true">
   <defs>
@@ -54,11 +54,11 @@ The BioChef Registry, live at <a href="https://registry.biochef.app" target="_bl
 </svg>
 
 ### Key behaviors
-- Each tool version is content-addressable: pulled by digest, not by mutable tag.
-- The Hub signs every bundle with keyless cosign, and signs the top-level <code>index.json</code> catalogue (ES256) only after verifying those signatures and the SLSA provenance.
-- WASM and JS assets are served as plain HTTPS so the browser app can stream them.
+- Each operation version is content-addressable: the app and the agent pull it by digest, never by a tag that can move.
+- The Hub signs every bundle with keyless cosign, and signs the catalogue only after checking those signatures, the SBOM attestation and the SLSA provenance. The result of each check is written into the catalogue.
+- Every hour, a job outside the registry checks, without credentials, that it still serves what the signed catalogue says and that no older catalogue has replaced it.
 
 ### Practical tips
-- Treat each version as immutable; promote new builds, never overwrite digests.
-- The browser checks the catalogue signature and every digest itself before running a tool; cosign and SLSA are verified by the Hub before the catalogue is signed.
-- Use the signed <code>index.json</code> as the source of truth for what is publishable.
+- Treat each version as immutable; a new build gets a new version and a new digest.
+- To pull a bundle yourself, use ORAS with the digest from the catalogue, and check it with <code>cosign verify</code>.
+- The catalogue is the source of truth for what is published; the <a href="/tools">Tools page</a> of this site is built from it.

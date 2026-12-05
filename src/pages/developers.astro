@@ -6,131 +6,124 @@ import SectionHeader from '../components/SectionHeader.astro';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
+
+const paths = [
+  {
+    kicker: 'Add a tool',
+    title: 'Write a recipe',
+    tone: 'text-accent-800',
+    badge: 'bg-accent/10 text-accent-800',
+    lede: 'A tool is a <code>biochef.yaml</code> recipe plus its build scripts. The Hub builds, tests, signs and publishes it.',
+    steps: [
+      'Fork <code>biochef-recipes</code> and add <code>recipes/&lt;tool&gt;/biochef.yaml</code>, pinned to one commit of the tool’s source, with <code>build-wasm.sh</code> and, for the agent, <code>build-native.sh</code>.',
+      'List any change to the source as a patch file, and any library a build script fetches as a dependency with its commit and licence.',
+      'Declare the data types of every input and output: CI runs each operation on the example input of its types.',
+      'Open a pull request. The Hub validates, builds and tests the recipes it changes, and generates the SBOM. After merge it publishes, signs and updates the catalogue.'
+    ],
+    note: 'To run the Hub yourself: <code>cd hub</code>, install <code>requirements.txt</code>, then <code>python hub.py validate path/to/biochef.yaml</code>, <code>build</code> and <code>test</code>. Building needs emsdk, which <code>build</code> sets to the version the recipe asks for, and Node.js to test.',
+    href: 'https://github.com/ieeta-pt/biochef-recipes',
+    linkLabel: 'ieeta-pt/biochef-recipes'
+  },
+  {
+    kicker: 'Run the app',
+    title: 'Run the web app locally',
+    tone: 'text-tertiary',
+    badge: 'bg-tertiary/10 text-tertiary',
+    lede: 'A static React app. It loads every tool from the registry, so there is nothing to compile.',
+    steps: [
+      '<code>git clone https://github.com/ieeta-pt/biochef-app</code>, then <code>npm install</code> (Node.js 22.15 or later).',
+      '<code>npm start</code> and open <code>http://localhost:8082</code>.',
+      'Or <code>docker compose -f docker-compose.dev.yml up</code>: the app plus an empty local registry. The <code>tools</code> profile adds the Hub, to publish recipes into it.'
+    ],
+    href: 'https://github.com/ieeta-pt/biochef-app',
+    linkLabel: 'ieeta-pt/biochef-app'
+  },
+  {
+    kicker: 'Next to the data · in development',
+    title: 'Run the agent',
+    tone: 'text-brand-dark',
+    badge: 'bg-brand/10 text-brand-dark',
+    lede: 'The agent takes a workflow exported from the app, fetches its tools from the registry and runs it where it is deployed.',
+    steps: [
+      '<code>git clone https://github.com/ieeta-pt/biochef-agent</code>. It needs Python 3.11 to 3.14.',
+      'Copy <code>example.env</code> to <code>.env</code> and set <code>BIOCHEF_PROFILE</code>: <code>dev</code> for a laptop, <code>server</code> or <code>tre</code> for a machine others can reach, which turn on bearer tokens, Apptainer containers and strict signature checks.',
+      '<code>./run.sh</code> creates a virtualenv, installs the requirements and starts the API. Runs are also served at the GA4GH WES path.',
+      '<code>./run-ui.sh --dev</code> opens the data manager’s page with a seeded database, on your own machine only.'
+    ],
+    note: 'In <code>dev</code>, tools run on the host and signatures are not checked. Use <code>server</code> or <code>tre</code> anywhere data matters.',
+    href: 'https://github.com/ieeta-pt/biochef-agent',
+    linkLabel: 'ieeta-pt/biochef-agent'
+  },
+  {
+    kicker: 'Check a tool',
+    title: 'Pull and verify a bundle',
+    tone: 'text-secondary-dark',
+    badge: 'bg-secondary/10 text-secondary-dark',
+    lede: 'Every operation is an OCI artifact in <code>registry.biochef.app</code>, listed by digest in the signed catalogue.',
+    steps: [
+      'Find the operation’s digest in the catalogue (<code>biochef-plugins-index</code>), or on the <a class="underline underline-offset-2" href="/tools">Tools page</a>.',
+      'Pull it with ORAS by that digest: <code>bundle.json</code>, the WebAssembly and JavaScript, the native binary when there is one, the licence, the build evidence and the SBOM.',
+      'Check it with <code>cosign verify</code> against the identity of <code>publish-recipes.yml</code> on <code>biochef-hub</code>, and its SLSA provenance.'
+    ],
+    href: 'https://github.com/ieeta-pt/biochef-hub',
+    linkLabel: 'ieeta-pt/biochef-hub'
+  }
+];
 ---
 
 <BaseLayout title="Developers · BioChef" description="Write a BioChef recipe, run the Hub pipeline, run the web app locally, and pull signed tool bundles from the registry.">
   <PageHero
     kicker="Developers"
     title="For Developers"
-    subtitle="Write a YAML recipe, push it through the Hub CI, and your tool ends up signed in registry.biochef.app and runnable from the BioChef web app."
+    subtitle="Write a YAML recipe and the Hub CI builds, tests, signs and publishes your tool to registry.biochef.app, where the web app and the BioChef agent pick it up."
     crumbs={[{ label: 'For Developers' }]}
     meta={[
       { label: 'Hub CLI', value: 'Python, reusable GitHub workflow' },
       { label: 'Recipes', value: '<code class="font-mono text-sm">biochef.yaml</code> in Git' },
-      { label: 'Local dev', value: 'Clone the SPA, <code class="font-mono text-sm">npm start</code>' }
+      { label: 'Local dev', value: 'Clone the app, <code class="font-mono text-sm">npm start</code>' },
+      { label: 'Agent', value: 'Python 3.11 to 3.14, <code class="font-mono text-sm">./run.sh</code>' }
     ]}
   />
 
-  <!-- Choose Your Role -->
-  <!-- Quickstart Paths (the role-tile section was redundant; the quickstarts already
-       say who each path is for) -->
+  <!-- Quickstarts: one card per way into BioChef -->
   <section class="section">
     <div class="container-main">
       <SectionHeader
         kicker="Quickstarts"
-        title="Three ways in"
-        subtitle="Pick a path and get to a running BioChef in under five minutes."
+        title="Four ways in"
+        subtitle="Add a tool, run the app on your machine, run the agent next to your data, or check a published tool yourself."
       />
 
-      <div class="grid-3">
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
-          <p class="text-[10px] font-semibold tracking-[0.12em] text-accent-800 uppercase mb-3">Step 01 · Author</p>
-          <h3 class="text-lg font-medium text-text mb-2 tracking-tight">Write a new recipe</h3>
-          <p class="text-sm text-text-secondary mb-5 leading-relaxed">Author a YAML recipe in your own repo. The Hub workflow validates, signs, and publishes it for you.</p>
-          <ol class="text-sm text-text-secondary space-y-2.5 mb-5">
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-accent/10 text-accent-800 text-[11px] flex items-center justify-center font-semibold">1</span>
-              <span class="leading-snug">Fork <code>biochef-recipes</code> and create <code>recipes/&lt;tool&gt;/biochef.yaml</code>.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-accent/10 text-accent-800 text-[11px] flex items-center justify-center font-semibold">2</span>
-              <span class="leading-snug">Run <code>hub validate</code> on it. CI also runs each built tool on the example input of its data types, so declare the types carefully.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-accent/10 text-accent-800 text-[11px] flex items-center justify-center font-semibold">3</span>
-              <span class="leading-snug">Open a PR. The reusable Hub workflow runs validate → build → test → SBOM. After merge it publishes, signs with cosign, attaches SLSA provenance and republishes the signed catalogue.</span>
-            </li>
-          </ol>
-          <a
-            class="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-accent-800 hover:text-accent-dark transition-colors"
-            href="https://github.com/ieeta-pt/biochef-recipes"
-            target="_blank"
-            rel="noreferrer"
-          >
-            ieeta-pt/biochef-recipes
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17 17 7" />
-              <path d="M7 7h10v10" />
-            </svg>
-          </a>
-        </article>
-
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
-          <p class="text-[10px] font-semibold tracking-[0.12em] text-tertiary uppercase mb-3">Step 02 · Run</p>
-          <h3 class="text-lg font-medium text-text mb-2 tracking-tight">Run the BioChef app locally</h3>
-          <p class="text-sm text-text-secondary mb-5 leading-relaxed">Clone the SPA, install deps, and serve it with the dev server. No backend required.</p>
-          <ol class="text-sm text-text-secondary space-y-2.5 mb-5">
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-tertiary/10 text-tertiary text-[11px] flex items-center justify-center font-semibold">1</span>
-              <span class="leading-snug"><code>git clone https://github.com/ieeta-pt/biochef-app</code> and <code>npm install</code>.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-tertiary/10 text-tertiary text-[11px] flex items-center justify-center font-semibold">2</span>
-              <span class="leading-snug">No Emscripten needed: the app bundles no WebAssembly of its own and loads every tool, GTO included, from the registry. Each recipe names the Emscripten version it builds with, and Hub CI installs that version.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-tertiary/10 text-tertiary text-[11px] flex items-center justify-center font-semibold">3</span>
-              <span class="leading-snug"><code>npm start</code> and open <code>http://localhost:8082</code>.</span>
-            </li>
-          </ol>
-          <p class="text-xs text-text-tertiary mb-5 leading-relaxed">Or <code>docker compose -f docker-compose.dev.yml up</code>: the app plus an empty local registry. The <code>tools</code> profile adds the Hub to publish recipes into it.</p>
-          <a
-            class="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-tertiary hover:text-tertiary-dark transition-colors"
-            href="https://github.com/ieeta-pt/biochef-app"
-            target="_blank"
-            rel="noreferrer"
-          >
-            ieeta-pt/biochef-app
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17 17 7" />
-              <path d="M7 7h10v10" />
-            </svg>
-          </a>
-        </article>
-
-        <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
-          <p class="text-[10px] font-semibold tracking-[0.12em] text-brand-dark uppercase mb-3">Step 03 · Inspect</p>
-          <h3 class="text-lg font-medium text-text mb-2 tracking-tight">Pull a signed bundle</h3>
-          <p class="text-sm text-text-secondary mb-5 leading-relaxed">Tools live in the BioChef Registry as content-addressable OCI bundles. The web app fetches them by digest at runtime; you can pull them with ORAS and verify them with cosign.</p>
-          <ol class="text-sm text-text-secondary space-y-2.5 mb-5">
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-brand/10 text-brand-dark text-[11px] flex items-center justify-center font-semibold">1</span>
-              <span class="leading-snug">Resolve a tool by digest in the signed <code>index.json</code> catalogue.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-brand/10 text-brand-dark text-[11px] flex items-center justify-center font-semibold">2</span>
-              <span class="leading-snug">Pull the OCI bundle (<code>bundle.json</code> + WASM/JS layers + SBOM) with ORAS.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <span class="shrink-0 w-5 h-5 rounded-full bg-brand/10 text-brand-dark text-[11px] flex items-center justify-center font-semibold">3</span>
-              <span class="leading-snug">Verify the bundle's cosign signature and SLSA provenance; the web app itself checks the catalogue signature and every digest before running it.</span>
-            </li>
-          </ol>
-          <a
-            class="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-brand-dark hover:text-brand-800 transition-colors"
-            href="https://github.com/ieeta-pt/biochef-hub"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Hub CLI on GitHub
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17 17 7" />
-              <path d="M7 7h10v10" />
-            </svg>
-          </a>
-        </article>
+      <div class="grid md:grid-cols-2 gap-5">
+        {paths.map((path) => (
+          <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200 flex flex-col">
+            <p class={`text-[10px] font-semibold tracking-[0.12em] uppercase mb-3 ${path.tone}`}>{path.kicker}</p>
+            <h3 class="text-lg font-medium text-text mb-2 tracking-tight">{path.title}</h3>
+            <p class="text-sm text-text-secondary mb-5 leading-relaxed" set:html={path.lede} />
+            <ol class="text-sm text-text-secondary space-y-2.5 mb-5">
+              {path.steps.map((step, i) => (
+                <li class="flex items-start gap-3">
+                  <span class={`shrink-0 w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-semibold ${path.badge}`}>{i + 1}</span>
+                  <span class="leading-snug" set:html={step} />
+                </li>
+              ))}
+            </ol>
+            {path.note && <p class="text-xs text-text-tertiary mb-5 leading-relaxed" set:html={path.note} />}
+            <a
+              class={`mt-auto inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${path.tone}`}
+              href={path.href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {path.linkLabel}
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+          </article>
+        ))}
       </div>
-      <p class="mt-8 text-sm text-text-secondary text-center">Running tools next to the data instead? <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 font-medium" href="https://github.com/ieeta-pt/biochef-agent" target="_blank" rel="noreferrer">biochef-agent</a>: <code>./run.sh</code>, configured through <code>example.env</code>, with <code>BIOCHEF_PROFILE</code> set to <code>dev</code>, <code>server</code> or <code>tre</code>. The data manager's page starts with <code>./run-ui.sh</code>, or <code>./run-ui.sh --dev</code> for a seeded demo on your own machine.</p>
     </div>
   </section>
 
@@ -140,7 +133,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
       <SectionHeader
         kicker="Snippets"
         title="What the code looks like"
-        subtitle="A recipe in YAML, the Hub CLI run, and an exported workflow."
+        subtitle="A real recipe, the Hub commands CI runs, and a workflow exported from the app."
       />
 
       <div class="max-w-3xl mx-auto">
@@ -149,12 +142,12 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
           tabs={[
             {
               id: 'yaml',
-              label: 'YAML recipe',
+              label: 'Recipe (wgsim)',
               language: 'yaml',
               code: `apiVersion: v1
 id: app.biochef.wgsim
 name: wgsim
-description: Simulate NGS reads from a reference FASTA.
+description: Whole-genome simulation of NGS reads from a reference FASTA, with configurable error rate, indels and substitutions.
 version: 0.3.1-bc.1
 homepage: https://github.com/lh3/wgsim
 license:
@@ -171,8 +164,9 @@ build:
   wasm:
     strategy: emscripten
     emscripten:
-      emscriptenVersion: 4.0.18
+      outputDir: .
       buildScript: build-wasm.sh
+      emscriptenVersion: 4.0.18
   native:
     buildScript: build-native.sh
     buildTools: [gcc]
@@ -183,48 +177,102 @@ operations:
     name: Simulate (wgsim)
     category: Genomic Operations
     bin: wgsim
-    description: Simulate paired-end reads
+    description: Simulate paired-end short reads from a reference FASTA
     io:
       inputs:
-        - { name: ref, types: [FASTA], mode: file }
+        - { name: ref, types: [FASTA, Multi-FASTA], mode: file }
       outputs:
-        - { name: out1, types: [FASTQ], mode: file, flag: "", filename: "read1.fq" }
-        - { name: out2, types: [FASTQ], mode: file, flag: "", filename: "read2.fq" }
+        - { name: out1, types: [FASTQ], mode: file, flag: "" }
+        - { name: out2, types: [FASTQ], mode: file, flag: "" }
+        - { name: mutations, types: [TEXT], mode: stdout }
     parameters:
-      - { name: num_pairs, type: integer, flag: -N }
-      - { name: seed, type: integer, flag: -S }`
+      - { name: error_rate, type: float, flag: -e }
+      - { name: outer_distance, type: integer, flag: -d }
+      - { name: std_dev, type: integer, flag: -s }
+      - { name: num_pairs, type: integer, flag: -N, required: true, default: "1000" }
+      - { name: read1_length, type: integer, flag: "-1" }
+      - { name: read2_length, type: integer, flag: "-2" }
+      - { name: mutation_rate, type: float, flag: -r }
+      - { name: indel_fraction, type: float, flag: -R }
+      - { name: indel_extend_prob, type: float, flag: -X }
+      - { name: seed, type: integer, flag: -S }
+      - { name: max_ambiguous_frac, type: float, flag: -A }
+      - { name: haplotype, type: flag, flag: -h }`
             },
             {
               id: 'cli',
-              label: 'CLI usage',
+              label: 'Hub commands',
               language: 'bash',
-              code: `# On every pull request
-$ python hub/hub.py validate recipes/wgsim/biochef.yaml
-$ python hub/hub.py build
-$ python hub/hub.py test
-$ python hub/hub.py sbom && python hub/hub.py sbom-check
+              code: `# From biochef-hub/hub, on every pull request
+$ python hub.py validate path/to/recipes/wgsim/biochef.yaml
+$ python hub.py build
+$ python hub.py test --seed 3986
+$ python hub.py sbom && python hub.py sbom-check
 
 # After merge, in CI only (keyless cosign, SLSA, signed catalogue)
-$ python hub/hub.py publish --registry registry.biochef.app
-$ python hub/hub.py sign-attest --policy … --expected-hub-commit …
-$ python hub/hub.py verify-attestations --policy … --expected-hub-commit …
-$ python hub/hub.py publish-catalog --registry registry.biochef.app --policy … --slsa-verification-report …`
+$ python hub.py publish --registry registry.biochef.app
+$ python hub.py sign-attest --policy … --expected-hub-commit …
+$ python hub.py verify-attestations --policy … --expected-hub-commit …
+$ python hub.py publish-catalog --registry registry.biochef.app --policy … --slsa-verification-report …
+
+# Every hour, from outside the registry
+$ python hub.py monitor-registry --registry registry.biochef.app --policy … --catalog-public-jwk …`
             },
             {
               id: 'workflow',
-              label: 'Workflow JSON',
+              label: 'Workflow (find genes)',
               language: 'json',
               code: `{
   "nodes": [
-    { "id": "in",  "type": "inputWorkflowNode",  "position": { "x": 50,  "y": 120 }, "data": { "label": "Input" } },
-    { "id": "rev", "type": "workflowNode",       "position": { "x": 350, "y": 120 }, "data": { "label": "Fasta Reverse (GTO)", "paramValues": {} } },
-    { "id": "out", "type": "outputWorkflowNode", "position": { "x": 650, "y": 120 }, "data": { "label": "Output" } }
+    {
+      "id": "input-1791684818584",
+      "type": "inputWorkflowNode",
+      "position": {"x": 0, "y": 0},
+      "data": {"label": "Input"}
+    },
+    {
+      "id": "prodigal.predict-1791684858599",
+      "type": "workflowNode",
+      "position": {"x": 0, "y": 100},
+      "data": {
+        "label": "Predict Genes (Prodigal)",
+        "repo": "biochef-plugins-prodigal.predict",
+        "paramValues": {
+          "output_format": {"enabled": false, "value": "gff"},
+          "mode": {"enabled": true, "value": "meta"},
+          "translation_table": {"enabled": false, "value": 11},
+          "closed_ends": {"enabled": false, "value": ""},
+          "mask_n_runs": {"enabled": false, "value": ""},
+          "full_motif_scan": {"enabled": false, "value": ""},
+          "quiet": {"enabled": false, "value": ""}
+        }
+      }
+    },
+    {
+      "id": "output-1791684861912",
+      "type": "outputWorkflowNode",
+      "position": {"x": -170, "y": 210},
+      "data": {"label": "Output"}
+    }
   ],
   "edges": [
-    { "id": "e1", "type": "workflowEdge", "source": "in",  "sourceHandle": "out", "target": "rev", "targetHandle": "in" },
-    { "id": "e2", "type": "workflowEdge", "source": "rev", "sourceHandle": "out", "target": "out" }
+    {
+      "source": "input-1791684818584",
+      "sourceHandle": "out",
+      "target": "prodigal.predict-1791684858599",
+      "targetHandle": "input",
+      "type": "workflowEdge",
+      "id": "xy-edge__input-1791684818584out-prodigal.predict-1791684858599input"
+    },
+    {
+      "source": "prodigal.predict-1791684858599",
+      "sourceHandle": "out",
+      "target": "output-1791684861912",
+      "type": "workflowEdge",
+      "id": "xy-edge__prodigal.predict-1791684858599out-output-1791684861912"
+    }
   ],
-  "viewport": { "x": 0, "y": 0, "zoom": 1 }
+  "viewport": {"x": 390, "y": 240, "zoom": 1.3}
 }`
             }
           ]}

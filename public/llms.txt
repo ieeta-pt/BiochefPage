@@ -12,8 +12,8 @@ The marketing/docs site at <https://home.biochef.app/> is what this `llms.txt` i
 - [Architecture](https://home.biochef.app/architecture): The four-station pipeline (recipes → Hub → Registry → browser web app) with deep-dive accordions for each component, the checks a tool goes through from source to browser, and what the agent (in development) already does.
 - [Workflows](https://home.biochef.app/workflows): The in-browser DAG editor; example scenarios; snapshot of the tool families currently available.
 - [Tools](https://home.biochef.app/tools): Every tool and operation in the signed catalogue, with versions, data types and which also build natively.
-- [Developers](https://home.biochef.app/developers): Three quickstart paths (author a recipe, run the SPA locally, pull a signed bundle). Code snippets in YAML, Bash, JSON.
-- [Community](https://home.biochef.app/community): Project status, roadmap, team, citation.
+- [Developers](https://home.biochef.app/developers): Four quickstart paths (write a recipe, run the web app locally, run the agent, pull and verify a bundle). A real recipe, the Hub commands, and an exported workflow.
+- [Community](https://home.biochef.app/community): Roadmap, team, citation, funding and the repositories.
 
 ## Live components (shipped today)
 

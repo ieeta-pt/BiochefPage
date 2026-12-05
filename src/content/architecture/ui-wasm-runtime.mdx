@@ -1,5 +1,5 @@
 ### What it covers
-The BioChef web app, a static React/Webpack SPA, runs every published bioinformatics tool entirely in the browser via WebAssembly. Has a Tools page for single-tool runs and a Workflow page for DAG-style chains.
+The BioChef web app, a static React and Material UI app built with Webpack, runs every published tool in the browser as WebAssembly. It has a Tools page for one tool at a time and a Workflow page for chains of tools.
 
 <svg viewBox="0 0 340 200" class="w-full h-auto block my-4" aria-hidden="true">
   <defs>
@@ -49,20 +49,12 @@ The BioChef web app, a static React/Webpack SPA, runs every published bioinforma
 </svg>
 
 ### Key behaviors
-- Loads tools by digest from the BioChef Registry; aioli/biowasm boots them in a Web Worker.
-- Before showing any tool, the app checks the catalogue's signature against a public key pinned in the app and keeps only entries that passed the publication checks; before running one, it checks the SHA-256 of the OCI manifest, the bundle, the JavaScript and the WebAssembly. A tool that fails is not offered.
-- Detects input data type (FASTA, FASTQ, Multi-FASTA, DNA, RNA, amino acids, BAM, SAM, CRAM, VCF, BCF, BED, GFF, JSON, LIST, …) and filters compatible tools.
-- DAG editor re-executes downstream steps on parameter change; workflows can be exported and imported as JSON.
+- Reads the catalogue, checks its signature with a public key built into the app, and keeps only entries that passed the publication checks.
+- Before running a tool, checks the registry's reply against the expected digest, then the SHA-256 of the bundle, the JavaScript, the WebAssembly and any data file. A tool that fails is not offered, and the app says why.
+- Runs each workflow step in a fresh Web Worker with a module of its own (Aioli), as a tool would run in a new process.
+- Detects the type of the input data and offers only the tools that accept it.
+- Re-runs the steps after a changed parameter; workflows export to and import from one JSON file.
 
 ### Practical tips
-- The app bundles no WebAssembly of its own: every tool, GTO included, comes from the registry. Each recipe names the Emscripten version it builds with, and Hub CI installs that version.
-- Outputs stream live to the Output panel; inspect intermediate steps without re-running the whole pipeline.
-- The whole app is static. Host it from any CDN or GitHub Pages.
-```json
-{
-  "runtime": "wasm",
-  "tool": "gto.fastq.to.fasta@1.6.3-bc.1",
-  "verify": true,
-  "source": "https://registry.biochef.app/.../sha256:..."
-}
-```
+- The app bundles no WebAssembly of its own: every tool, GTO included, comes from the registry.
+- Everything runs on your machine; nothing is uploaded. Host the app from any static web server.

@@ -98,9 +98,9 @@ const label = 'block text-xs font-semibold uppercase tracking-[0.12em] text-text
             {tools.length} tools · {catalog.operations} operations
           </p>
 
-          <div class="grid md:grid-cols-2 gap-4 items-start" id="tool-list">
+          <div class="md:columns-2 gap-4" id="tool-list">
             {tools.map((tool) => (
-              <article class="tool-card bg-surface rounded-xl border border-border shadow-xs p-5" id={tool.id} data-id={tool.id} data-native={tool.native ? '1' : '0'}>
+              <article class="tool-card bg-surface rounded-xl border border-border shadow-xs p-5 mb-4 break-inside-avoid" id={tool.id} data-id={tool.id} data-native={tool.native ? '1' : '0'}>
                 <header class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <h2 class="font-mono text-base font-semibold text-text">{tool.id}</h2>
                   <span class="font-mono text-xs text-text-tertiary">{tool.version}</span>
