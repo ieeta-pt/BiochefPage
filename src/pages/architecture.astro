@@ -2,229 +2,103 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import SectionHeader from '../components/SectionHeader.astro';
-// NOTE: ArchitectureShowcaseV3 (and SimpleArchitectureDiagram, ArchitectureDiagramV2…)
-// remain on disk under src/components/ for the future-state architecture, but the
-// production page renders an animated diagram that only depicts shipped components.
-import RecipesHub from '../content/architecture/recipes-hub.mdx';
-import RegistryCatalog from '../content/architecture/registry-catalog.mdx';
-import UiWasm from '../content/architecture/ui-wasm-runtime.mdx';
-// Flow MDX (tool-publication, standard-workflow, fl-session) are still on disk
-// but no longer rendered: the anatomy diagram already narrates the same flows.
-// NOTE: AgentRemote, Federated, Observability, Mcp, Ga4gh, LsAai, FlFlow MDX
-// files still live under src/content/ but their imports are intentionally
-// removed here — those subsystems are roadmap items, not shipped today.
-
-const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
-const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
+import PipelineDiagram from '../components/PipelineDiagram.astro';
 
 const checks = [
   {
     when: 'When a tool is built',
-    where: 'biochef-hub, on every pull request',
+    where: 'biochef-hub, on a pull request to biochef-recipes',
     tone: 'text-accent-800',
+    repo: 'https://github.com/ieeta-pt/biochef-hub',
     items: [
-      'The source is pinned to one commit. Any change BioChef makes to it is a patch file listed in the recipe, applied by the Hub and recorded.',
-      'Every library a build script fetches is declared with its commit and licence, and recorded, with every licence file, in the build evidence and the SBOM.',
-      'The build clock is set to the source commit’s time, so a tool that stamps its build time still builds the same bytes again.',
-      'Each operation is run on the example input of its data types, as WebAssembly when the tool has no native build.'
+      'The source is pinned to one commit, or to a release file and its SHA-256. Any change BioChef makes to it is a patch file listed in the recipe, applied by the Hub and recorded.',
+      'A library a build script fetches is declared in the recipe with its repository, commit and licence. The Hub checks the checkout matches, and records it, with git submodules and every licence file, in the build evidence and the SBOM.',
+      'The build clock is set to the source commit’s time and recorded, so a date stamped into a binary does not change from one build to the next.',
+      'Each operation runs on the example input of its data types, natively and as WebAssembly in Node.js, and the two outputs are compared.'
     ]
   },
   {
     when: 'When it is published',
     where: 'biochef-hub, after merge',
     tone: 'text-brand-dark',
+    repo: 'https://github.com/ieeta-pt/biochef-hub/blob/master/.github/workflows/publish-recipes.yml',
     items: [
-      'The bundle is signed with keyless cosign by the publishing workflow, and gets an SBOM attestation and SLSA provenance.',
-      'The Hub checks that each digest carries the publisher’s own signature, not only an attestation, and records every check in the catalogue.',
-      'The catalogue lists every operation by its digest, and is itself signed.'
+      'The bundle is pushed to the registry, signed with keyless cosign by the publishing workflow, and gets an SBOM attestation and SLSA provenance.',
+      'The Hub checks that each digest carries the publisher’s own signature, not only an attestation, and adds an operation to the catalogue only when every check passes.',
+      'The catalogue lists every operation by its digest, and is itself signed (ES256).'
     ]
   },
   {
     when: 'When it runs',
     where: 'BioChef web app, in your browser',
     tone: 'text-tertiary',
+    repo: 'https://github.com/ieeta-pt/biochef-app',
     items: [
-      'The app checks the catalogue’s signature with a key built into the app, and fetches each tool by digest.',
-      'It checks the registry’s reply against the expected digest, then the SHA-256 of the bundle, the JavaScript, the WebAssembly and any data file.',
-      'Each workflow step runs in a fresh worker with a module of its own, as a tool would in a new process.',
-      'A tool that fails a check cannot run, and the app says why.'
+      'The app checks the catalogue’s signature with a key built into the app, and refuses a catalogue older than one it has already accepted. If any entry lacks a passed check, it refuses the whole catalogue.',
+      'It fetches each tool by digest, checks the registry’s reply against that digest, then the SHA-256 of the bundle, the JavaScript, the WebAssembly and any data file.',
+      'Each workflow step runs in a fresh Web Worker with a module of its own, as a tool would in a new process.',
+      'A tool that fails a check cannot be opened, and the app says why.'
     ]
   },
   {
     when: 'Every hour',
     where: 'from outside, with no credentials',
     tone: 'text-secondary-dark',
+    repo: 'https://github.com/ieeta-pt/biochef-recipes/blob/master/.github/workflows/monitor-registry.yml',
     items: [
-      'A scheduled check confirms the registry still serves what the signed catalogue says, and that no older catalogue has replaced the current one.'
+      'A scheduled check confirms the registry still serves what the signed catalogue says, and that no older catalogue has replaced the current one. A mismatch opens an issue.'
     ]
   }
 ];
 
 const agentParts = [
-  { title: 'From workflow to run', body: 'Turns a workflow exported from the web app into a checked intermediate document and a Snakemake workflow, with every tool resolved through the signed catalogue.' },
-  { title: 'Checks before it runs', body: 'Every file is checked against its digest before it runs, and in strict mode any bundle whose signature, SBOM or SLSA provenance does not check out is refused.' },
-  { title: 'Steps in containers', body: 'Every step runs in an Apptainer container with no network.' },
-  { title: 'GA4GH WES and Passports', body: 'Runs can be submitted through the WES API, by callers identified with a bearer token or a GA4GH Passport.' },
-  { title: 'A record of every run', body: 'Logs stream live, each run records how it was produced, and every state a run reaches can go to an audit trail.' },
-  { title: 'A page for the data manager', body: 'Study and workflow versions are approved or refused there, requests checked, datasets bound to folders, and outputs released or withheld, each decision signed by the node.' }
+  { title: 'From workflow to run', body: 'Turns a workflow exported from the web app into a Snakemake workflow, with every tool resolved through the signed catalogue. Like the app, it refuses a catalogue older than one it has already seen.' },
+  { title: 'Checks before it runs', body: 'Every file is checked against its digest before it runs. In strict mode, the default for server and secure-environment setups, a bundle whose signature, SBOM or SLSA provenance does not check out is refused.' },
+  { title: 'Steps in containers', body: 'In the server and secure-environment profiles every step runs in an Apptainer container with no network. On a laptop, the dev profile runs steps directly on the host.' },
+  { title: 'GA4GH WES and Passports', body: 'Runs can be submitted through the GA4GH WES API. Callers present a shared token or a GA4GH Passport, whose visas the agent checks.' },
+  { title: 'A record of every run', body: 'Logs stream while a run works, each run records how it was produced (workflow, tool digests, inputs, outputs, runner), and every state it reaches can go to an audit file.' },
+  { title: 'A page for the data manager', body: 'Study and workflow versions are approved or refused there, requests checked, datasets bound to folders, and outputs released or withheld, each decision signed by the node. Studies will reach it through the coordinator, which is not connected yet.' }
+];
+
+const terms = [
+  ['WebAssembly', 'A compact program format every modern browser runs safely, at close to native speed.'],
+  ['Digest', 'A SHA-256 fingerprint of a file. Change one byte and the digest changes, so fetching by digest means getting exactly that file.'],
+  ['OCI artifact', 'The packaging format container registries use. Each BioChef operation is one, stored in the registry under its digest.'],
+  ['cosign', 'Sigstore’s signing tool. Keyless means the signature is tied to the GitHub workflow that made it, not to a stored key.'],
+  ['SBOM', 'Software bill of materials: the list of everything that went into a build, with versions and licences (CycloneDX format).'],
+  ['SLSA provenance', 'A signed statement of which workflow, from which commit, produced a file.'],
+  ['GA4GH WES', 'The Global Alliance for Genomics and Health’s standard API for submitting and following workflow runs.'],
+  ['GA4GH Passport', 'A signed token listing a researcher’s permissions (visas), for example approved access to a dataset.'],
+  ['Apptainer', 'A container runtime common on research clusters and secure environments.'],
+  ['Snakemake', 'A widely used workflow engine, which the agent uses to run a workflow’s steps.']
 ];
 ---
 
-<BaseLayout title="Architecture · BioChef" description="How a BioChef tool travels from a YAML recipe through the signed Hub pipeline and the registry to WebAssembly in your browser.">
+<BaseLayout title="Architecture · BioChef" description="How a BioChef tool goes from a YAML recipe, through the Hub's build, tests and signing, to the registry and your browser, what is checked at each step, and the agent in development.">
   <PageHero
     kicker="Architecture"
     title="Anatomy of a BioChef tool"
-    subtitle="Four pieces ship today: YAML recipes in Git, the Hub CI that signs and publishes, the BioChef Registry, and the static web app that runs every tool as WebAssembly in your browser. A fifth, the BioChef agent, runs the same signed tools next to the data and is in development."
+    subtitle="Four pieces ship today: YAML recipes in Git, the Hub that builds, tests, signs and publishes them, the BioChef Registry, and the static web app that runs every tool as WebAssembly in your browser. A fifth, the BioChef agent, runs the same signed tools next to the data and is in development."
     crumbs={[{ label: 'Architecture' }]}
     meta={[
-      { label: 'Live components', value: 'Recipes · Hub · Registry · Web app' },
+      { label: 'Live', value: 'Recipes · Hub · Registry · Web app' },
       { label: 'In development', value: 'BioChef agent · coordinator' },
-      { label: 'Build chain', value: 'Emscripten · native · cosign · SLSA' },
+      { label: 'Builds', value: 'WebAssembly (Emscripten, biowasm) · native Linux' },
       { label: 'Distribution', value: '<code class="font-mono text-sm">registry.biochef.app</code>' }
     ]}
   />
 
-  <!-- Shipped-today architecture diagram -->
   <section class="section-lg">
     <div class="container-main">
       <SectionHeader
         kicker="Shipped today"
         title="The path a tool travels"
-        subtitle="Four stations, left to right, from a recipe to a tool running in your browser. Every artifact is content-addressable; every step is signed."
+        subtitle="One real operation, wgsim.simulate, as the catalogue lists it today. Every published file is named by its digest; each bundle and the catalogue are signed."
       />
-
-      {/* Mobile (<md): vertical 4-station card timeline. The big anatomy SVG
-          below renders at viewBox 1280x500 and shrinks ~3.4× on a 375px phone,
-          making its 9–17px text unreadable. This stacked equivalent tells the
-          same four-station story at full type sizes. */}
-      <div class="md:hidden space-y-3 max-w-md mx-auto">
-        <article class="bg-surface rounded-xl border border-border p-5 shadow-card">
-          <p class="text-[10px] font-semibold tracking-[0.12em] uppercase text-accent-800 mb-2">01 · Source</p>
-          <h3 class="text-base font-semibold text-text mb-1">biochef-recipes</h3>
-          <p class="text-sm text-text-secondary">YAML source of truth. Each tool is a <code>biochef.yaml</code> file declaring inputs, runtime, and version.</p>
-        </article>
-        <div class="flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.12em] uppercase text-accent-800">
-          <span class="h-px w-6 bg-accent/40"></span>
-          push
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7l7 7 7-7"/></svg>
-        </div>
-
-        <article class="bg-surface rounded-xl border border-border p-5 shadow-card">
-          <p class="text-[10px] font-semibold tracking-[0.12em] uppercase text-brand-dark mb-2">02 · Build</p>
-          <h3 class="text-base font-semibold text-text mb-1">biochef-hub</h3>
-          <p class="text-sm text-text-secondary">CI on GitHub Actions: validate, build to WASM or native, test on example inputs, generate SBOM and SLSA, sign with cosign.</p>
-        </article>
-        <div class="flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.12em] uppercase text-brand-dark">
-          <span class="h-px w-6 bg-brand/40"></span>
-          publish
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7l7 7 7-7"/></svg>
-        </div>
-
-        <article class="bg-surface rounded-xl border border-border p-5 shadow-card">
-          <p class="text-[10px] font-semibold tracking-[0.12em] uppercase text-brand-800 mb-2">03 · Distribute</p>
-          <h3 class="text-base font-semibold text-text mb-1">BioChef Registry</h3>
-          <p class="text-sm text-text-secondary">Content-addressable OCI bundles at <code>registry.biochef.app</code>: <code>bundle.json</code>, WASM/JS layers, SBOM, signature.</p>
-        </article>
-        <div class="flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.12em] uppercase text-tertiary">
-          <span class="h-px w-6 bg-tertiary/40"></span>
-          fetch
-          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7l7 7 7-7"/></svg>
-        </div>
-
-        <article class="bg-surface rounded-xl border border-border p-5 shadow-card">
-          <p class="text-[10px] font-semibold tracking-[0.12em] uppercase text-tertiary mb-2">04 · Runtime</p>
-          <h3 class="text-base font-semibold text-text mb-1">BioChef web app</h3>
-          <p class="text-sm text-text-secondary">The static web app fetches tools by digest, checks the signature and every digest, and runs them as WebAssembly inside your browser tab.</p>
-        </article>
-
-        <p class="text-center text-[11px] text-text-tertiary pt-2">Every artifact is content-addressable · every step is signed</p>
-      </div>
-
-      {/* Desktop / tablet view — animated anatomy diagram (10 s silent loop). */}
-      <div class="hidden md:block card overflow-hidden p-6 md:p-10">
-        <video
-          id="architecture-video"
-          class="w-full h-auto block"
-          src={withBase('/video/architecture.mp4')}
-          poster={withBase('/video/architecture-poster.jpg')}
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          aria-label="BioChef tool journey across four stations: a YAML recipe in biochef-recipes is built and signed by biochef-hub on GitHub Actions, published as a content-addressable bundle to the BioChef Registry, then fetched by digest and run as WebAssembly inside the BioChef web app."
-        ></video>
-      </div>
-      <script>
-        const v = document.getElementById('architecture-video') as HTMLVideoElement | null;
-        if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          v.removeAttribute('autoplay');
-          v.pause();
-        }
-      </script>
+      <PipelineDiagram />
     </div>
   </section>
 
-  <!-- Component Details -->
-  <section class="section">
-    <div class="container-main">
-      <SectionHeader
-        kicker="Deep dive"
-        title="Component details"
-        subtitle="Open each card to see what biochef-recipes, the Hub CI, the Registry, and the web app each do."
-      />
-
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-        <details name="component-accordion" id="recipes-details" class="component-card group" open>
-          <summary class="component-summary">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-              </span>
-              <span class="font-semibold text-base">Recipes & Hub</span>
-            </div>
-            <svg class="w-5 h-5 text-text-secondary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-          </summary>
-          <div class="prose prose-sm max-w-none text-text-secondary pt-4">
-            <RecipesHub />
-          </div>
-        </details>
-
-        <details name="component-accordion" id="registry-details" class="component-card group">
-          <summary class="component-summary">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" /></svg>
-              </span>
-              <span class="font-semibold text-base">Registry & Catalog</span>
-            </div>
-            <svg class="w-5 h-5 text-text-secondary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-          </summary>
-          <div class="prose prose-sm max-w-none text-text-secondary pt-4">
-            <RegistryCatalog />
-          </div>
-        </details>
-
-        <details name="component-accordion" id="ui-details" class="component-card group">
-          <summary class="component-summary">
-            <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-              </span>
-              <span class="font-semibold text-base">UI & WASM Runtime</span>
-            </div>
-            <svg class="w-5 h-5 text-text-secondary transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-          </summary>
-          <div class="prose prose-sm max-w-none text-text-secondary pt-4">
-            <UiWasm />
-          </div>
-        </details>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- What is checked, and where -->
   <section class="section" id="checks">
     <div class="container-main">
       <SectionHeader
@@ -234,25 +108,25 @@ const agentParts = [
       />
       <div class="grid md:grid-cols-2 gap-4">
         {checks.map((c) => (
-          <article class="bg-surface rounded-xl border border-border shadow-xs p-6">
+          <article class="bg-surface rounded-xl border border-border shadow-xs p-6 flex flex-col">
             <p class={`text-[10px] font-semibold tracking-[0.12em] uppercase mb-1 ${c.tone}`}>{c.where}</p>
             <h3 class="text-lg font-medium text-text tracking-tight mb-3">{c.when}</h3>
-            <ul class="space-y-2 text-sm text-text-secondary leading-relaxed list-disc pl-5">
+            <ul class="space-y-2 text-sm text-text-secondary leading-relaxed list-disc pl-5 mb-4">
               {c.items.map((i) => <li>{i}</li>)}
             </ul>
+            <a class={`mt-auto text-xs font-medium underline underline-offset-2 ${c.tone}`} href={c.repo} target="_blank" rel="noreferrer">See the code →</a>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Next to the data (in development) -->
   <section class="section" id="agent">
     <div class="container-main">
       <SectionHeader
         kicker="In development"
         title="Next to the data: the BioChef agent"
-        subtitle="The agent runs the same signed tools, from their native builds, on a workstation, a server or a secure environment, so large or sensitive data does not have to move. It is not released yet; this is what its main branch already does."
+        subtitle="The agent runs the native builds of the same signed tools on a workstation, a server or a secure environment, so large or sensitive data does not have to move. It is not released yet; this is what its code does today."
       />
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {agentParts.map((a) => (
@@ -262,11 +136,33 @@ const agentParts = [
           </article>
         ))}
       </div>
-      <p class="text-center text-sm text-text-secondary mt-8 max-w-3xl mx-auto">
-        Next: studies that run across several nodes. A coordinator will hold studies, each node’s approvals and jobs, and relay signed, encrypted documents without reading them; its API is defined, with mock answers for now.
-        <a class="text-brand-dark underline underline-offset-2 ml-1" href="https://github.com/ieeta-pt/biochef-agent" target="_blank" rel="noreferrer">ieeta-pt/biochef-agent →</a>
-      </p>
+      <div class="mt-8 max-w-3xl mx-auto text-sm text-text-secondary leading-relaxed space-y-3">
+        <p>
+          <strong class="text-text">Not yet.</strong> The web app cannot send a workflow to an agent yet: today a workflow reaches the agent as the exported JSON file, through the agent’s API. Tools with only a WebAssembly build run in the browser only.
+        </p>
+        <p>
+          <strong class="text-text">Next.</strong> Studies that run across several nodes. A coordinator will hold studies, each node’s approvals and jobs, and relay signed, encrypted documents without reading them. Its API is defined and answers with example data for now; the agent’s client for it is in review.
+        </p>
+        <p class="flex flex-wrap gap-x-4 gap-y-1">
+          <a class="text-brand-dark underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-agent" target="_blank" rel="noreferrer">ieeta-pt/biochef-agent →</a>
+          <a class="text-brand-dark underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-coordinator" target="_blank" rel="noreferrer">ieeta-pt/biochef-coordinator →</a>
+          <a class="text-brand-dark underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-infra/tree/master/docs" target="_blank" rel="noreferrer">System docs in biochef-infra →</a>
+        </p>
+      </div>
     </div>
   </section>
 
+  <section class="section" id="terms">
+    <div class="container-main">
+      <SectionHeader kicker="Glossary" title="Terms on this page" subtitle="In one sentence each." />
+      <dl class="max-w-4xl mx-auto grid sm:grid-cols-2 gap-x-8 gap-y-4">
+        {terms.map(([t, d]) => (
+          <div>
+            <dt class="text-sm font-semibold text-text">{t}</dt>
+            <dd class="text-sm text-text-secondary leading-relaxed">{d}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
 </BaseLayout>

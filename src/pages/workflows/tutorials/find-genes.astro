@@ -2,22 +2,22 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Checked in the live app (biochef.app) with phix174.fasta. The NCBI annotation
+// Re-run on 2026-12-05 with the catalogue build prodigal 2.6.3-bc.1 and phix174.fasta. The NCBI annotation
 // of NC_001422.1 lists 11 genes; Prodigal finds 7 of them (see expected).
 const steps = [
   {
     title: 'Load the genome',
-    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In <strong>File manager</strong>, upload <code>phix174.fasta</code> and tick it for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
+    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In the <strong>File Manager</strong> tab, upload <code>phix174.fasta</code> and tick it for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
   },
   {
     title: 'Add Prodigal',
-    body: 'Search <code>prodigal</code> and add <strong>Predict Genes (Prodigal)</strong>; connect the Input to it. Prodigal has three outputs: the gene list (<em>out</em>), the proteins (<em>proteins</em>) and the gene sequences (<em>nucleotides</em>). Add an Output node to each.',
+    body: 'With the Input selected, search <code>prodigal</code> and add <strong>Predict Genes (Prodigal)</strong>; it connects to the Input by itself. Prodigal has three outputs: the gene list (<em>out</em>), the proteins (<em>proteins</em>) and the gene sequences (<em>nucleotides</em>). With Prodigal selected, click <strong>Add Output Node</strong> three times: each new Output takes the next free output.',
     image: { name: '01-workflow', alt: 'Workflow: Input, Predict Genes (Prodigal) and three Output nodes for the gene list, proteins and nucleotides.' }
   },
   {
     title: 'Run it and read the error',
-    body: 'Press <strong>▶</strong>. Nothing comes out. Hover the <strong>ⓘ</strong> on the Prodigal node: <em>Sequence must be 20000 characters (only 5386 read). Consider running with the -p meta option</em>. By default Prodigal learns the genome’s own gene patterns, and that needs at least 20 kb. PhiX174 is 5.4 kb.',
-    image: { name: '02-error', alt: 'Prodigal log: Sequence must be 20000 characters (only 5386 read), consider running with the -p meta option.' }
+    body: 'Press <strong>▶</strong>. Nothing comes out, and a red error icon appears under the Prodigal node. Hover it: <em>Sequence must be 20000 characters (only 5386 read). (Consider running with the -p meta option or finding more contigs from the same genome.)</em> By default Prodigal learns the genome’s own gene patterns, and that needs at least 20 kb. PhiX174 is 5.4 kb.',
+    image: { name: '02-error', alt: 'The red error icon under Predict Genes (Prodigal) and its message: Sequence must be 20000 characters (only 5386 read), consider running with the -p meta option.' }
   },
   {
     title: 'Switch to meta mode',
@@ -56,7 +56,7 @@ const steps = [
   tools={[TOOLS.prodigal]}
   video={{ file: 'find-genes.mp4', poster: 'find-genes-poster.jpg', length: 'under 2 minutes' }}
   data='The genome of bacteriophage PhiX174 (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001422.1" target="_blank" rel="noreferrer">NC_001422.1</a>, 5,386 bp). NCBI annotates 11 genes in it, several of them overlapping, which makes it a good test for a gene finder.'
-  downloads={[{ label: 'Download phix174.fasta (5 KB)', file: 'phix174.fasta', primary: true }]}
+  downloads={[{ label: 'Download phix174.fasta (6 KB)', file: 'phix174.fasta', primary: true }]}
   steps={steps}
   expected={{
     code: 'CDS  51..221        K\nCDS  390..848       D\nCDS  848..964       J\nCDS  1001..2284     F\nCDS  2395..2922     G\nCDS  2931..3917     H\nCDS  3981..>5384    A (partial)',
@@ -65,7 +65,7 @@ const steps = [
   extras={[
     {
       title: 'Use the finished workflow',
-      body: 'Import the finished workflow, data and meta mode included, and press ▶. Remember that an exported workflow contains the data loaded in its Input nodes.',
+      body: 'Import the finished workflow, data and meta mode included, and press ▶. Remember that an exported workflow contains the text files loaded in its Input nodes.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'find-genes-workflow.json' }]
     }
   ]}

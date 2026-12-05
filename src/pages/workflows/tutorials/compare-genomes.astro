@@ -2,17 +2,17 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Checked in the live app (biochef.app): PhiX174 (NC_001422.1) and S13
+// Re-run on 2026-12-05 with the catalogue build minimap2 2.22-bc.1: PhiX174 (NC_001422.1) and S13
 // (NC_001424.1) align in two blocks because the circular genomes start at
 // different points.
 const steps = [
   {
     title: 'Load the two genomes',
-    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In <strong>File manager</strong>, upload <code>phix174.fasta</code> and <code>s13.fasta</code>, and tick <code>s13.fasta</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
+    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In the <strong>File Manager</strong> tab, upload <code>phix174.fasta</code> and <code>s13.fasta</code>, and tick <code>phix174.fasta</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
   },
   {
     title: 'Align one genome to the other',
-    body: 'Add <strong>Align (minimap2)</strong>: S13 into <em>reads</em>, a second Input with <code>phix174.fasta</code> into <em>ref</em>. PhiX174 is the reference: positions are reported on its coordinates.'
+    body: 'With the Input selected, add <strong>Align (minimap2)</strong>: PhiX174 goes into its <em>ref</em> dot by itself. Click <strong>Add Input Node</strong>, tick <code>s13.fasta</code> for it and connect it to <em>reads</em>. PhiX174 is the reference: positions are reported on its coordinates.'
   },
   {
     title: 'Use the genome-to-genome settings',
@@ -21,7 +21,7 @@ const steps = [
   },
   {
     title: 'Run and read the PAF table',
-    body: 'Add an Output and press <strong>▶</strong>. Each line is one aligned block: query name, length, start and end; strand; reference name, length, start and end; matching bases; block length; mapping quality; then tags such as <code>NM</code>.',
+    body: 'Select Align, click <strong>Add Output Node</strong> and press <strong>▶</strong>. Each line is one aligned block: query name, length, start and end; strand; reference name, length, start and end; matching bases; block length; mapping quality; then tags such as <code>NM</code>.',
     image: { name: '03-paf', alt: 'Output with two PAF lines comparing S13 with PhiX174.' }
   }
 ];
@@ -47,8 +47,8 @@ const steps = [
   video={{ file: 'compare-genomes.mp4', poster: 'compare-genomes-poster.jpg', length: 'under 2 minutes' }}
   data='Two real genomes from NCBI: bacteriophage PhiX174 (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001422.1" target="_blank" rel="noreferrer">NC_001422.1</a>) and its close relative S13 (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001424.1" target="_blank" rel="noreferrer">NC_001424.1</a>), both 5,386 bp.'
   downloads={[
-    { label: 'Download phix174.fasta (5 KB)', file: 'phix174.fasta', primary: true },
-    { label: 'Download s13.fasta (5 KB)', file: 's13.fasta' }
+    { label: 'Download phix174.fasta (6 KB)', file: 'phix174.fasta', primary: true },
+    { label: 'Download s13.fasta (6 KB)', file: 's13.fasta' }
   ]}
   steps={steps}
   expected={{
@@ -58,7 +58,7 @@ const steps = [
   extras={[
     {
       title: 'Use the finished workflow',
-      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the data loaded in its Input nodes.',
+      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the text files loaded in its Input nodes.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'compare-genomes-workflow.json' }]
     }
   ]}

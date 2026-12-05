@@ -2,32 +2,32 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Checked in the live app (biochef.app): 1,500 simulated PhiX174 reads
-// assemble into one 5,375 bp contig that matches the reference.
+// Re-run on 2026-12-05 with the catalogue builds (fermi-lite 0.1-bc.1, minimap2
+// 2.22-bc.1): 1,500 simulated PhiX174 reads assemble into one 5,375 bp contig
+// that matches the reference.
 const steps = [
   {
     title: 'Load the reads',
-    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In <strong>File manager</strong>, upload <code>phix-reads.fastq</code> and <code>phix174.fasta</code>, and tick <code>phix-reads.fastq</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
+    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In the <strong>File Manager</strong> tab, upload <code>phix-reads.fastq</code> and <code>phix174.fasta</code>, and tick <code>phix-reads.fastq</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
   },
   {
     title: 'Assemble',
-    body: 'Search <code>fermi</code> and add <strong>De Novo Assemble (fermi-lite)</strong>; connect the reads to it and add an Output. fermi-lite uses only the reads: no reference is involved in this step.',
-    image: { name: '02-params', alt: 'De Novo Assemble (fermi-lite) settings, all left at their defaults.' }
+    body: 'With the Input selected, search <code>fermi</code> and add <strong>De Novo Assemble (fermi-lite)</strong>; it connects to the reads by itself. Click <strong>Add Output Node</strong>. Leave its settings at their defaults. fermi-lite uses only the reads: no reference is involved in this step.'
   },
   {
     title: 'Compare the assembly with the reference',
-    body: 'Select fermi-lite and add <strong>Align (minimap2)</strong>: assembly into <em>reads</em>, a second Input with <code>phix174.fasta</code> into <em>ref</em>. Leave <strong>sam_output</strong> off, so minimap2 writes PAF, a table, and add an Output.',
+    body: 'Select fermi-lite and add <strong>Align (minimap2)</strong>, then drag from fermi-lite to its <em>reads</em> dot. Click <strong>Add Input Node</strong>, tick <code>phix174.fasta</code> for it and connect it to <em>ref</em>. Leave <strong>sam_output</strong> off, so minimap2 writes PAF, a table. Select Align and click <strong>Add Output Node</strong>.',
     image: { name: '01-workflow', alt: 'Workflow: reads into De Novo Assemble (fermi-lite) with an Output, then Align (minimap2) against the reference with an Output.' }
   },
   {
     title: 'Run and look at the contig',
-    body: 'Press <strong>▶</strong> and click the first Output. fermi-lite writes contigs in FASTQ form: a name line, the sequence, then a line of characters that encode read coverage instead of base quality. The app notes that this output is FASTQ rather than the FASTA it expected; minimap2 reads it either way.',
-    image: { name: '03-contig', alt: 'Output with a single contig in FASTQ form.' }
+    body: 'Press <strong>▶</strong> and click the first Output. fermi-lite writes contigs in FASTQ form: a name line, the sequence, then a line of characters that encode read coverage instead of base quality. minimap2 reads it directly.',
+    image: { name: '03-contig', alt: 'Output with a single contig in FASTQ form.', earlier: true }
   },
   {
     title: 'Read the comparison',
     body: 'Click the second Output. A PAF line gives the contig name and length, where it starts and ends, the strand, the reference name and length, where it lands on the reference, then the number of matching bases and the alignment length.',
-    image: { name: '04-paf', alt: 'Output with one PAF line: contig of 5375 bp aligned to NC_001422.1 from position 18 to 5381.' }
+    image: { name: '04-paf', alt: 'Output with one PAF line: contig of 5375 bp aligned to NC_001422.1 from position 18 to 5381.', earlier: true }
   }
 ];
 ---
@@ -49,11 +49,11 @@ const steps = [
     'Find differences between an assembly and a reference'
   ]}
   tools={[TOOLS.fermilite, TOOLS.minimap2]}
-  video={{ file: 'assemble-genome.mp4', poster: 'assemble-genome-poster.jpg', length: 'under 2 minutes' }}
+  video={{ file: 'assemble-genome.mp4', poster: 'assemble-genome-poster.jpg', length: 'under 2 minutes', earlier: true }}
   data='1,500 simulated reads of 150 bp (about 42× coverage, 0.2% errors) from bacteriophage PhiX174, and its reference genome (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001422.1" target="_blank" rel="noreferrer">NC_001422.1</a>) for the check. Because the reads come from the reference, you know what the assembly should be.'
   downloads={[
     { label: 'Download phix-reads.fastq (479 KB)', file: 'phix-reads.fastq', primary: true },
-    { label: 'Download phix174.fasta (5 KB)', file: 'phix174.fasta' }
+    { label: 'Download phix174.fasta (6 KB)', file: 'phix174.fasta' }
   ]}
   steps={steps}
   expected={{
@@ -63,14 +63,14 @@ const steps = [
   extras={[
     {
       title: 'Use the finished workflow',
-      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the data loaded in its Input nodes.',
+      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the text files loaded in its Input nodes.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'assemble-genome-workflow.json' }]
     }
   ]}
   exercise={{
     title: 'Exercise: assemble a sample with mutations',
     body: 'In the reads Input, load <code>sample-reads.fastq</code> from the <a href="/workflows/tutorials/viral-consensus/">viral consensus tutorial</a> instead. On the minimap2 node, switch on <strong>output_cigar</strong> so the PAF line also counts differences. Run again: one contig of 5,381 bp with <code>NM:i:6</code>, six differences from the reference. The sample was simulated with six mutations, and the assembly finds six differences without using the reference to build the genome.',
-    image: { name: '05-exercise', alt: 'PAF output for the assembled sample: one contig of 5381 bp, NM:i:6.' },
+    image: { name: '05-exercise', alt: 'PAF output for the assembled sample: one contig of 5381 bp, NM:i:6.', earlier: true },
     solution: { label: 'Download the solution workflow (JSON)', file: 'assemble-genome-solution.json' }
   }}
 />

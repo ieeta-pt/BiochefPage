@@ -3,14 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import { getCatalogStats } from '../utils/catalog';
 
-// Every tool and operation, read from the verified catalogue the web app loads
-// (biochef-plugins-index on registry.biochef.app) when the site is built.
+// Every tool and operation, read from the signed catalogue the web app loads
+// (biochef-plugins-index on registry.biochef.app) when the site is built. The
+// loader checks the catalogue's signature with the key the app pins.
 const catalog = await getCatalogStats();
 const { tools } = catalog;
 const SHOWN = 6;
-const OTHER = 'Other';
+// The app files operations without a category under "Uncategorized"; so do we.
+const OTHER = 'Uncategorized';
 
-const categoryOf = (c?: string) => (!c || c === 'Uncategorized' ? OTHER : c);
+const categoryOf = (c?: string) => c || OTHER;
+const shortDigest = (ref?: string) => (ref ? ref.split('@')[1]?.slice(0, 19) : undefined);
+const recipeUrl = (id: string) => `https://github.com/ieeta-pt/biochef-recipes/tree/master/recipes/${id}`;
 const ops = tools.flatMap((t) => t.operations);
 const categoryCounts = new Map<string, number>();
 for (const o of ops) {
@@ -34,11 +38,11 @@ const label = 'block text-xs font-semibold uppercase tracking-[0.12em] text-text
   <PageHero
     kicker="Tools"
     title="Every tool in the catalogue"
-    subtitle={`${catalog.recipes} tools and ${catalog.operations} operations, read from the signed catalogue on registry.biochef.app when this site was built. Every tool runs as WebAssembly in your browser, and ${catalog.native} also have a native build for the BioChef agent.`}
+    subtitle={`${catalog.recipes} tools and ${catalog.operations} operations, read from the signed catalogue on registry.biochef.app when this site was built, after checking its signature. Every tool runs as WebAssembly in your browser, and ${catalog.native} also have a native build for the BioChef agent, which is in development.`}
     crumbs={[{ label: 'Tools' }]}
     meta={[
       { label: 'Catalogue', value: generated ? `Generated ${generated}` : 'registry.biochef.app' },
-      { label: 'Checks passed', value: tools.length ? `${catalog.verified} of ${catalog.operations} operations` : 'See the app' },
+      { label: 'Built from', value: catalog.recipesCommit ? `<a class="font-mono text-sm underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-recipes/tree/${catalog.recipesCommit}" target="_blank" rel="noreferrer">biochef-recipes@${catalog.recipesCommit.slice(0, 7)}</a>` : 'biochef-recipes' },
       { label: 'Data types', value: catalog.types.length ? String(catalog.types.length) : 'FASTA, FASTQ, BAM, VCF and more' }
     ]}
   />
@@ -102,7 +106,7 @@ const label = 'block text-xs font-semibold uppercase tracking-[0.12em] text-text
             {tools.map((tool) => (
               <article class="tool-card bg-surface rounded-xl border border-border shadow-xs p-5 mb-4 break-inside-avoid" id={tool.id} data-id={tool.id} data-native={tool.native ? '1' : '0'}>
                 <header class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h2 class="font-mono text-base font-semibold text-text">{tool.id}</h2>
+                  <h2 class="font-mono text-base font-semibold text-text"><a class="hover:text-brand-dark hover:underline underline-offset-2" href={recipeUrl(tool.id)} target="_blank" rel="noreferrer" title={`Recipe for ${tool.id} in biochef-recipes`}>{tool.id}</a></h2>
                   <span class="font-mono text-xs text-text-tertiary">{tool.version}</span>
                   <span class="ml-auto flex gap-1.5">
                     <span class="rounded-full bg-brand/10 text-brand-dark text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5">WebAssembly</span>
@@ -133,6 +137,12 @@ const label = 'block text-xs font-semibold uppercase tracking-[0.12em] text-text
                           {o.inputTypes.join(' · ') || 'no input'} <span aria-hidden="true">→</span><span class="sr-only">to</span> {o.outputTypes.join(' · ') || 'no file'}
                         </p>
                       )}
+                      {o.digestReference && (
+                        <p class="mt-1 flex items-center gap-2 font-mono text-[11px] text-text-tertiary">
+                          <span class="truncate" title={o.digestReference}>{o.id} · {shortDigest(o.digestReference)}…</span>
+                          <button type="button" class="copy-ref shrink-0 font-sans text-[10px] font-semibold uppercase tracking-wider text-brand-dark hover:underline" data-ref={o.digestReference} aria-label={`Copy the digest reference of ${o.name}`}>Copy digest</button>
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -149,10 +159,10 @@ const label = 'block text-xs font-semibold uppercase tracking-[0.12em] text-text
 
           <div class="mt-12 max-w-3xl mx-auto text-sm text-text-secondary leading-relaxed space-y-3">
             <p>
-              <strong class="text-text">How this list is checked.</strong> Before the Hub signs the catalogue, it checks each operation's cosign signature, its SBOM attestation and its SLSA provenance, and records the result in the catalogue: {catalog.verified} of {catalog.operations} passed. The web app checks the catalogue's signature, then the digest of every file it loads, before a tool runs.
+              <strong class="text-text">How this list is checked.</strong> The Hub adds an operation to the catalogue only after its cosign signature, its SBOM attestation and its SLSA provenance check out, then signs the catalogue. The web app checks that signature, then the digest of every file it loads, before a tool runs. This page was built from the same catalogue, after checking the same signature.
             </p>
             <p>
-              Versions ending in <code>-bc.N</code> are the tool's own version plus the Nth BioChef build of it. Each recipe, with its build scripts and any patches, is in
+              Each operation is published at the digest shown under it; <a class="text-brand-dark underline underline-offset-2" href="/developers#paths">Developers</a> shows how to pull and verify it. Click a tool's name for its recipe, build scripts and any patches in{' '}
               <a class="text-brand-dark underline underline-offset-2" href="https://github.com/ieeta-pt/biochef-recipes" target="_blank" rel="noreferrer">biochef-recipes</a>.
               Missing a tool? <a class="text-brand-dark underline underline-offset-2" href="/developers">Write a recipe for it</a>.
             </p>
@@ -263,7 +273,8 @@ const label = 'block text-xs font-semibold uppercase tracking-[0.12em] text-text
 
       if (sync) {
         const params = new URLSearchParams();
-        if (text) params.set('q', text);
+        const raw = (q?.value ?? '').trim();
+        if (raw) params.set('q', raw);
         if (category) params.set('category', category);
         if (i) params.set('reads', i);
         if (o) params.set('writes', o);
@@ -291,6 +302,17 @@ const label = 'block text-xs font-semibold uppercase tracking-[0.12em] text-text
         b.setAttribute('aria-expanded', String(open));
         b.textContent = open ? 'Show fewer' : `Show ${b.dataset.more} more operations`;
         b.closest('.tool-card')?.querySelector('.op-list')?.classList.toggle('expanded', open);
+      })
+    );
+    document.querySelectorAll<HTMLButtonElement>('.copy-ref').forEach((b) =>
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.ref ?? '');
+          b.textContent = 'Copied';
+        } catch {
+          b.textContent = 'Copy failed';
+        }
+        setTimeout(() => (b.textContent = 'Copy digest'), 1500);
       })
     );
     q?.addEventListener('input', () => apply());

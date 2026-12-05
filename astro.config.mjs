@@ -3,6 +3,7 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import llmsFull from './integrations/llms-full.mjs';
 
 export default defineConfig({
   // Custom domain home.biochef.app served by GitHub Pages from the
@@ -10,7 +11,7 @@ export default defineConfig({
   // root, no /BiochefPage/ base path. The SPA stays in its own repo
   // (ieeta-pt/biochef-app) and is served from https://biochef.app.
   site: 'https://home.biochef.app',
-  integrations: [react(), mdx(), sitemap()],
+  integrations: [react(), mdx(), sitemap(), llmsFull()],
   // Tutorials moved under Workflows; keep the first published links working.
   redirects: {
     '/tutorials': '/workflows#tutorials',

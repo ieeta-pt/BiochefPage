@@ -5,11 +5,11 @@ import SectionHeader from '../components/SectionHeader.astro';
 import UseCaseCards from '../components/UseCaseCards';
 
 const comparison: [string, string, string][] = [
-  ['Tool provenance', 'Opaque containers, ad-hoc signing', 'Signed recipes → Hub → Registry with SBOM and SLSA'],
+  ['Where tools come from', 'Opaque containers, ad-hoc signing', 'Built in public from a recipe, signed, with a list of everything that went into the build'],
   ['Getting started', 'Install toolchain, build from source, manage dependencies', 'Open the BioChef app in a browser tab'],
-  ['Data handling', 'Upload sequences to a server you have to trust', 'WASM execution keeps every byte inside the browser tab'],
-  ['Iterating on a workflow', 'Edit shell script, re-run, hope for reproducibility', 'DAG editor with live re-execution; every tool in it comes from the signed catalogue'],
-  ['Sharing a result', 'Send a tarball plus a README', 'Share the workflow file. Anyone can import and re-run it in the app']
+  ['Data handling', 'Upload sequences to a server you have to trust', 'Tools run in your browser and nothing is uploaded. The app keeps your current workflow in this browser until you clear it'],
+  ['Iterating on a workflow', 'Edit a shell script, re-run, hope for reproducibility', 'A visual editor that runs the workflow with one click; every tool in it comes from the signed catalogue'],
+  ['Sharing a workflow', 'Send a tarball plus a README', 'Share one workflow file with its settings. Anyone can import it and run it with the tools in the current catalogue']
 ];
 
 const cases = [
@@ -29,7 +29,7 @@ const cases = [
   },
   {
     title: 'Build and share workflows',
-    description: 'Drag tools into a DAG, configure parameters, and re-run live as you iterate. Export the workflow and import it again in one click.',
+    description: 'Add tools to a visual workflow, set their parameters and run it with one click. Export it as one file and import it again later. Pasted text inputs travel with the file; uploaded binary files do not.',
     audience: 'Workflow authors',
     icon: 'bolt',
     tone: 'tertiary'
@@ -37,15 +37,15 @@ const cases = [
 ];
 ---
 
-<BaseLayout title="Why BioChef · BioChef" description="Why BioChef: test genomic workflows in your browser, then run them where your data lives, with signed tools and nothing uploaded to us.">
+<BaseLayout title="Why BioChef" description="Why BioChef: test genomic workflows in your browser with signed tools, with nothing uploaded. Running them where the data lives is in development.">
   <PageHero
     kicker="Motivation"
     title="Why BioChef"
-    subtitle="Test in your browser. Run where your data lives. BioChef gives biologists, clinicians and bioinformaticians the same signed tools for a quick check on a laptop and for a full run next to the data."
+    subtitle="BioChef gives researchers, clinicians and students signed bioinformatics tools that run in the browser, with nothing uploaded. Running the same tools next to the data, for full runs, is in development."
     crumbs={[{ label: 'Why BioChef' }]}
     meta={[
       { label: 'Designed for', value: 'Researchers · clinicians · students' },
-      { label: 'Privacy model', value: 'Data stays where it lives' },
+      { label: 'Privacy model', value: 'Nothing is uploaded' },
       { label: 'Source of trust', value: 'Signed bundles in the Registry' }
     ]}
   />
@@ -56,7 +56,7 @@ const cases = [
       <SectionHeader
         kicker="The case for BioChef"
         title="A tool every reviewer can re-run"
-        subtitle="Most genomic tools require local installs and trust in opaque container images. BioChef closes that gap with a signed, browser-native pipeline."
+        subtitle="BioChef closes the gap between a tool’s source and the person running it with a signed, browser-native pipeline."
       />
       <div class="grid-2">
         <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
@@ -72,11 +72,12 @@ const cases = [
           <p class="text-[10px] font-semibold tracking-[0.12em] text-brand-dark uppercase mb-3">The solution</p>
           <h3 class="text-xl font-medium text-text mb-3 tracking-tight">Recipe → Hub → Registry → browser</h3>
           <p class="text-text-secondary leading-relaxed">
-            A YAML recipe declares the tool. <code>biochef-hub</code> validates, builds (WASM via
-            Emscripten/biowasm), tests, generates SBOM + SLSA, signs with cosign, and publishes a
-            signed bundle to <code>registry.biochef.app</code>. The static BioChef web app then
-            loads it by digest and runs it client-side, with nothing uploaded. Where the data cannot
-            leave its site, the BioChef agent, in development, runs the same signed tools there.
+            A YAML recipe declares the tool. <code>biochef-hub</code> validates it, builds it for
+            WebAssembly and for Linux, tests both builds on example data, records what went into the
+            build, signs it and publishes it to <code>registry.biochef.app</code>. The BioChef web app
+            checks the signed catalogue, loads the tool by digest and runs it in your browser, with
+            nothing uploaded. Where the data cannot leave its site, the BioChef agent, in development,
+            will run the same signed tools there.
           </p>
         </article>
       </div>

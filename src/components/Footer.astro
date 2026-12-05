@@ -13,29 +13,30 @@ const navGroups = [
       { label: 'Architecture', href: '/architecture' },
       { label: 'Workflows', href: '/workflows' },
       { label: 'Tools', href: '/tools' },
-      { label: 'News & Events', href: '/news' }
+      { label: 'News', href: '/news' }
     ]
   },
   {
     title: 'Developers',
     links: [
-      { label: 'Getting Started', href: '/developers' },
+      { label: 'For developers', href: '/developers' },
       { label: 'Community', href: '/community' },
       { label: 'BioChef on GitHub', href: 'https://github.com/ieeta-pt/biochef-app', external: true },
       { label: 'biochef-hub', href: 'https://github.com/ieeta-pt/biochef-hub', external: true },
       { label: 'biochef-recipes', href: 'https://github.com/ieeta-pt/biochef-recipes', external: true },
       { label: 'biochef-agent', href: 'https://github.com/ieeta-pt/biochef-agent', external: true },
-      { label: 'biochef-infra (all repos)', href: 'https://github.com/ieeta-pt/biochef-infra', external: true }
+      { label: 'biochef-coordinator', href: 'https://github.com/ieeta-pt/biochef-coordinator', external: true },
+      { label: 'biochef-infra (repos and docs)', href: 'https://github.com/ieeta-pt/biochef-infra', external: true }
     ]
   },
   {
     title: 'Resources',
     links: [
       { label: 'Live app', href: 'https://biochef.app/', external: true },
-      { label: 'Registry', href: 'https://registry.biochef.app', external: true },
+      { label: 'Pull and verify a tool', href: '/developers#paths' },
       { label: 'bio.tools', href: 'https://bio.tools/biochef', external: true },
       { label: 'Tutorials', href: '/workflows#tutorials' },
-      { label: 'Roadmap', href: '/community' }
+      { label: 'Roadmap', href: '/community#roadmap' }
     ]
   }
 ];
@@ -63,7 +64,7 @@ const year = new Date().getFullYear();
           <span class="text-2xl font-bold text-brand tracking-tight">BioChef</span>
         </div>
         <p class="text-sm text-text-secondary mb-7 max-w-sm leading-relaxed">
-          Signed bioinformatics tools. Test in your browser, run where your data lives.
+          Signed bioinformatics tools that run in your browser. Running them where your data lives is in development.
         </p>
 
         {/* Partners — logos are white-on-transparent source files, so we paint the shape via SVG mask

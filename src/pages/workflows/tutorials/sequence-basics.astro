@@ -2,23 +2,24 @@
 import Tutorial from '../../../components/Tutorial.astro';
 import { TOOLS } from '../../../data/tools';
 
-// Checked in the live app (biochef.app) with phix174.fasta and gene-G.bed.
+// Re-run on 2026-12-05 with the catalogue build seqtk 1.5-bc.1 and
+// phix174.fasta and gene-G.bed.
 const steps = [
   {
     title: 'Load the genome and the region',
-    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In <strong>File manager</strong>, upload <code>phix174.fasta</code> and <code>gene-G.bed</code>, and tick <code>phix174.fasta</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
+    body: 'Open the <strong>Workflow Builder</strong> at <a href="https://biochef.app/" target="_blank" rel="noreferrer">biochef.app</a>. In the <strong>File Manager</strong> tab, upload <code>phix174.fasta</code> and <code>gene-G.bed</code>, and tick <code>phix174.fasta</code> for the Input node. New to the editor? The <a href="/workflows/tutorials/map-reads/">map reads tutorial</a> shows each move with screenshots.'
   },
   {
     title: 'Count the bases',
-    body: 'Search <code>comp</code> and add <strong>Comp (SEQTK)</strong>; connect the genome to it and add an Output. seqtk comp reports, for each sequence, its length and how many A, C, G and T it has.'
+    body: 'With the Input selected, search <code>comp</code> and add <strong>Comp (SEQTK)</strong>; it connects to the genome by itself. Click <strong>Add Output Node</strong> to give it an Output. seqtk comp reports, for each sequence, its length and how many A, C, G and T it has.'
   },
   {
     title: 'Cut out one gene',
-    body: 'Select the genome Input and add <strong>Subseq (SEQTK)</strong>: genome into <em>in</em>, a second Input with <code>gene-G.bed</code> into <em>regions</em>. The BED file holds one line: the sequence name, a start and an end. BED counts from 0, so <code>2394 2922</code> means positions 2395 to 2922. Add an Output.'
+    body: 'Select the genome Input and add <strong>Subseq (SEQTK)</strong>. The genome already feeds Comp, so drag from the genome Input to the <em>in</em> dot yourself. Click <strong>Add Input Node</strong>, tick <code>gene-G.bed</code> for it and connect it to <em>regions</em>. The BED file holds one line: the sequence name, a start and an end. BED counts from 0, so <code>2394 2922</code> means positions 2395 to 2922. Select Subseq and click <strong>Add Output Node</strong>.'
   },
   {
     title: 'Read the other strand',
-    body: 'Select Subseq and add <strong>Seq (SEQTK)</strong>. Switch on <strong>reverse_complement</strong>: DNA has two strands, and this writes the gene as read from the opposite one. Add an Output and press <strong>▶</strong>.',
+    body: 'Select Subseq and add <strong>Seq (SEQTK)</strong>, then drag from Subseq to it (Subseq’s output already feeds its Output). Switch on <strong>reverse_complement</strong>: DNA has two strands, and this writes the gene as read from the opposite one. Give Seq an Output and press <strong>▶</strong>.',
     image: { name: '01-workflow', alt: 'Workflow: genome into Comp (SEQTK) with an Output, and with the BED into Subseq (SEQTK) with an Output, then Seq (SEQTK) with an Output.' }
   },
   {
@@ -46,27 +47,27 @@ const steps = [
     'Recognise start and stop codons'
   ]}
   tools={[TOOLS.seqtk]}
-  video={{ file: 'sequence-basics.mp4', poster: 'sequence-basics-poster.jpg', length: 'under 3 minutes' }}
+  video={{ file: 'sequence-basics.mp4', poster: 'sequence-basics-poster.jpg', length: 'under 3 minutes', earlier: true }}
   data='The genome of bacteriophage PhiX174 (<a href="https://www.ncbi.nlm.nih.gov/nuccore/NC_001422.1" target="_blank" rel="noreferrer">NC_001422.1</a>, 5,386 bp) and <code>gene-G.bed</code>, the position of gene G, which codes for the virus’s major spike protein.'
   downloads={[
-    { label: 'Download phix174.fasta (5 KB)', file: 'phix174.fasta', primary: true },
+    { label: 'Download phix174.fasta (6 KB)', file: 'phix174.fasta', primary: true },
     { label: 'Download gene-G.bed (1 KB)', file: 'gene-G.bed' }
   ]}
   steps={steps}
   expected={{
-    code: 'name          length  A     C     G     T\nNC_001422.1   5386    1291  1157  1254  1684\n\n>NC_001422.1:2395-2922   528 bp, starts ATGTTTCAGACT…, ends …CTTAAGTGA\nreverse complement       starts TCACTTAAGTGG…',
-    body: 'Shortened here; seqtk comp prints more columns (ambiguous bases and CpG counts, among others). The genome is <strong>44.76%</strong> G+C. Gene G is <strong>528 bp</strong>: 176 codons, the last one a stop. Its reverse complement starts with <code>TCA</code>, the reverse complement of the stop codon <code>TGA</code>.'
+    code: 'NC_001422.1  5386  1291  1157  1254  1684  0  0  0  534  0  0  0\n\n>NC_001422.1:2395-2922   528 bp, starts ATGTTTCAGACT…, ends …CTTAAGTGA\nreverse complement       starts TCACTTAAGTGG…',
+    body: 'seqtk comp prints no header. Its first six columns are the name, the length and the counts of A, C, G and T; the others count ambiguous bases and CpG sites, among others. The two sequences are shortened here. The genome is <strong>44.76%</strong> G+C. Gene G is <strong>528 bp</strong>: 176 codons, the last one a stop. Its reverse complement starts with <code>TCA</code>, the reverse complement of the stop codon <code>TGA</code>.'
   }}
   extras={[
     {
       title: 'Use the finished workflow',
-      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the data loaded in its Input nodes.',
+      body: 'Import the finished workflow, data included, and press ▶. Remember that an exported workflow contains the text files loaded in its Input nodes.',
       downloads: [{ label: 'Download the finished workflow (JSON)', file: 'sequence-basics-workflow.json' }]
     }
   ]}
   exercise={{
     title: 'Exercise: is the gene richer in G+C than the genome?',
-    body: 'Add a second <strong>Comp (SEQTK)</strong> after Subseq, with its own Output, and run again. Gene G has A=106, C=114, G=108, T=200: <strong>42.05%</strong> G+C, a little lower than the genome’s 44.76%.',
+    body: 'Select Subseq, add a second <strong>Comp (SEQTK)</strong>, drag from Subseq to it, give it its own Output and run again. Gene G has A=106, C=114, G=108, T=200: <strong>42.05%</strong> G+C, a little lower than the genome’s 44.76%.',
     image: { name: '05-exercise', alt: 'Output of seqtk comp for gene G: length 528, A 106, C 114, G 108, T 200.' },
     solution: { label: 'Download the solution workflow (JSON)', file: 'sequence-basics-solution.json' }
   }}

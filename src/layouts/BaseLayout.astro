@@ -5,13 +5,13 @@ import Footer from '../components/Footer.astro';
 
 const {
   title = 'BioChef',
-  description = 'Test genomic workflows in your browser, then run them where your data lives. Open, signed bioinformatics tools.'
+  description = 'Test genomic workflows in your browser with open, signed bioinformatics tools. Running them where your data lives is in development.'
 } = Astro.props;
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
 
-// Cloudflare Web Analytics — privacy-friendly, cookieless, no consent banner
+// Cloudflare Web Analytics: privacy-friendly, cookieless, no consent banner
 // needed. Driven by an env var so the beacon token is never hardcoded and the
 // tag is simply omitted when unset (e.g. local dev with no .env).
 const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;

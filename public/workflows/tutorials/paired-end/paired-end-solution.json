@@ -13,7 +13,7 @@
         },
         "output": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -107,13 +107,13 @@
             "enabled": false,
             "value": ""
           },
+          "dont_eval_duplication": {
+            "enabled": false,
+            "value": ""
+          },
           "thread": {
             "enabled": false,
             "value": 2
-          },
-          "json": {
-            "enabled": false,
-            "value": "fastp.json"
           },
           "html": {
             "enabled": false,
@@ -122,9 +122,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 0,
@@ -149,7 +148,7 @@
         },
         "output": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -191,6 +190,10 @@
             "enabled": false,
             "value": 20
           },
+          "dont_eval_duplication": {
+            "enabled": false,
+            "value": ""
+          },
           "thread": {
             "enabled": false,
             "value": 2
@@ -198,9 +201,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 0,
@@ -228,9 +230,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": -130,
@@ -250,7 +251,7 @@
         "output": {},
         "outputs": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
@@ -279,9 +280,8 @@
         },
         "toolMessages": {},
         "canRun": true,
-        "is_running": false,
-        "runCalled": false,
-        "isRunning": false
+        "isRunning": false,
+        "runCalled": false
       },
       "position": {
         "x": 130,
@@ -301,7 +301,7 @@
         "output": {},
         "outputs": {},
         "toolMessages": {},
-        "is_running": false,
+        "isRunning": false,
         "runCalled": false
       },
       "position": {
