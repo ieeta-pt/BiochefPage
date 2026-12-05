@@ -15,6 +15,114 @@ const toneClasses = {
 
 const news = [
   {
+    dateLabel: '4 December 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: 'A page for the data manager of a BioChef node',
+    location: 'biochef-agent',
+    summary:
+      'The BioChef agent now has a page of its own for the people who run a node inside a trusted research environment. On it they approve or refuse study and workflow versions, see each request checked step by step, bind datasets to folders, and release or withhold each run’s outputs. Every decision is signed with the node’s key and written to the audit trail. Like the rest of the agent, it is in development.',
+    href: 'https://github.com/ieeta-pt/biochef-agent',
+    cta: 'See the agent on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: "14 October – 30 November 2026",
+    category: 'Release',
+    tone: 'brand',
+    title: "14 new data types in the app and the Hub",
+    location: "biochef-app · biochef-hub",
+    summary:
+      "The app and the Hub now know 14 more data types, so a recipe can declare them and the workflow editor can connect the tools that read and write them: Newick trees, BigBed, BigWig, WIG, GTF, PAF, GFA, rGFA, GAF, CLUSTAL alignments, SND and FMD tables, yak k-mer tables and scoring matrices.",
+    href: 'https://github.com/ieeta-pt/biochef-app',
+    cta: 'See the app on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: '22–30 November 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: '34 of 37 BioChef tools now also build natively',
+    location: 'biochef-recipes · biochef-hub',
+    summary:
+      'coreutils 9.12, gawk 5.4.1, grep 3.12, sed 4.10 and jq 1.8.2 are now built from their authors’ source, for WebAssembly and natively, as are FastTree 2.2.0, MUSCLE 5.3, seqtk 1.5, fastp 0.22.0, kalign 3.6.0, iVar 1.4.4, MUMmer4 4.0.1, ViralConsensus 1.0.4 and SSW 1.2.5. abPOA, ASTER, cgranges, edlib, fermi-lite and tn93 gained native builds too. 34 of the 37 recipes now ship a native build that the BioChef agent can run next to the data.',
+    href: 'https://github.com/ieeta-pt/biochef-recipes',
+    cta: 'See the recipes →',
+    featured: false
+  },
+  {
+    dateLabel: "12 October – 16 November 2026",
+    category: 'Release',
+    tone: 'brand',
+    title: "Six new tools in the catalogue",
+    location: "biochef-recipes",
+    summary:
+      "wgsim and dwgsim simulate sequencing reads from a reference; trimAl trims and converts multiple sequence alignments; yak counts and compares k-mers; bhtsne embeds a table with t-SNE; and kentutils reads BigBed and BigWig files. All six run in the browser and also build natively. The catalogue now holds 37 tools.",
+    href: '/tools',
+    cta: 'See every tool →',
+    featured: false
+  },
+  {
+    dateLabel: '12 November 2026',
+    category: 'Security',
+    tone: 'accent',
+    title: 'The registry is checked every hour against the signed catalogue',
+    location: 'biochef-hub · biochef-recipes',
+    summary:
+      'Every hour, a job outside the registry checks, with no credentials, that the BioChef Registry still serves what the signed catalogue says: the catalogue’s signature, that no newer catalogue was set aside, that every tool’s tags point to the digest the catalogue names, and that each tool carries the publisher’s signature. Since 1 November, the Hub also requires that signature on every bundle it checks.',
+    href: 'https://github.com/ieeta-pt/biochef-hub',
+    cta: 'See the Hub on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: "22 October – 5 November 2026",
+    category: 'Release',
+    tone: 'brand',
+    title: "Each workflow step now runs on its own",
+    location: "BioChef web app",
+    summary:
+      "In the app, every step of a workflow now runs in a fresh worker with a module of its own, as a tool would in a new process, so one step can no longer leave state behind for the next. When a tool cannot load or run, for example because a file failed its digest check, the app now says why instead of leaving the output empty.",
+    href: 'https://github.com/ieeta-pt/biochef-app',
+    cta: 'See the app on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: "26–30 October 2026",
+    category: 'Security',
+    tone: 'accent',
+    title: "Every build now records what went into it",
+    location: "biochef-hub",
+    summary:
+      "Changes BioChef makes to a tool’s source are now patch files listed in the recipe, which the Hub applies and records. Libraries a build script fetches are declared with their commit and licence, and recorded, with every licence file, in the build evidence and the SBOM. And the build clock is set to the source commit’s time, so two builds of the same commit give the same bytes.",
+    href: 'https://github.com/ieeta-pt/biochef-hub',
+    cta: 'See the Hub on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: '26–27 October 2026',
+    category: 'Release',
+    tone: 'secondary',
+    title: 'BioChef moves to the Apache License 2.0',
+    location: 'All BioChef repositories',
+    summary:
+      'Every BioChef repository, from the web app, the Hub and the recipes to the agent, the coordinator and this site, is now released under the Apache License 2.0.',
+    href: 'https://github.com/ieeta-pt',
+    cta: 'See the repositories →',
+    featured: false
+  },
+  {
+    dateLabel: '20 October 2026',
+    category: 'Release',
+    tone: 'brand',
+    title: 'The agent speaks GA4GH WES and accepts GA4GH Passports',
+    location: 'biochef-agent',
+    summary:
+      'The BioChef agent now serves its runs at the standard GA4GH WES path, so other clients do not have to learn its own API. It can also identify a caller by a GA4GH Passport, fetching the passport from its issuer and checking every visa on its own.',
+    href: 'https://github.com/ieeta-pt/biochef-agent',
+    cta: 'See the agent on GitHub →',
+    featured: false
+  },
+  {
     dateLabel: '11 October 2026',
     category: 'Training',
     tone: 'tertiary',
@@ -58,6 +166,18 @@ const news = [
       'Since August, the app checks the signature on the tool catalogue with a public key built into the app, loads each tool by its immutable digest, and verifies the SHA-256 of its bundle, JavaScript and WebAssembly before running it. A tool that fails a check cannot be added to a workflow. The app now also checks the registry’s reply against the expected digest before reading it.',
     href: 'https://github.com/ieeta-pt/biochef-app',
     cta: 'See the app on GitHub →',
+    featured: false
+  },
+  {
+    dateLabel: "15–21 September 2026",
+    category: 'Release',
+    tone: 'brand',
+    title: "The agent runs every step in a container and checks every bundle",
+    location: "biochef-agent",
+    summary:
+      "The BioChef agent now runs each step of a workflow in an Apptainer container instead of on the host. Before a step runs, every file it pulled is checked against the manifest, and in strict mode the agent refuses any bundle whose cosign signature, SBOM or SLSA provenance does not check out. Each run also gets a directory of its own, and the agent gained CI.",
+    href: 'https://github.com/ieeta-pt/biochef-agent',
+    cta: 'See the agent on GitHub →',
     featured: false
   },
   {

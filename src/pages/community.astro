@@ -20,7 +20,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
     meta={[
       { label: 'Live since', value: '2024 (web app) · 2025 (Hub)' },
       { label: 'Built by', value: 'IEETA · University of Aveiro' },
-      { label: 'License', value: 'MIT (code) · CC-BY 4.0 (paper)' }
+      { label: 'License', value: 'Apache-2.0 (code) · CC-BY 4.0 (paper)' }
     ]}
   />
 
@@ -30,7 +30,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
       <SectionHeader
         kicker="Status"
         title="Project status"
-        subtitle="The web app, Hub CI, and Registry are live today. Agent mode is in active development; workflow aggregation is next. Federated learning is on the longer roadmap."
+        subtitle="The web app, Hub CI, and Registry are live today. Agent mode and federated studies are in active development; workflow aggregation is next. Federated learning is on the longer roadmap."
       />
 
       <div class="grid-3">
@@ -49,7 +49,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
             <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-brand-dark">Live</span>
           </div>
           <h3 class="text-lg font-medium text-text mb-2 tracking-tight">biochef-hub + Registry</h3>
-          <p class="text-sm text-text-secondary leading-relaxed">Reusable GitHub workflow signs and publishes recipes to <code>registry.biochef.app</code>.</p>
+          <p class="text-sm text-text-secondary leading-relaxed">Reusable GitHub workflow signs and publishes recipes to <code>registry.biochef.app</code>. Every hour, a check from outside confirms the registry still serves what the signed catalogue says.</p>
         </article>
 
         <article class="bg-surface rounded-xl border border-border p-6 md:p-7 shadow-card hover:shadow-card-hover transition-shadow duration-200">
@@ -61,7 +61,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
             <span class="text-[10px] font-semibold tracking-[0.12em] uppercase text-accent-800">In development</span>
           </div>
           <h3 class="text-lg font-medium text-text mb-2 tracking-tight">Agent mode</h3>
-          <p class="text-sm text-text-secondary leading-relaxed">BioChef Agent runs signed bundles outside the browser, next to the data. Already working: steps can run in containers (Apptainer); the agent can be set to refuse any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, and to require a bearer token; runs can be stopped and outlive the request; logs stream live; large files stream instead of being held in memory; each run records how it was produced. Workflow aggregation comes next.</p>
+          <p class="text-sm text-text-secondary leading-relaxed">BioChef Agent runs signed bundles outside the browser, next to the data. Already working: steps run in containers (Apptainer) with no network; a strict mode refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out; runs can be submitted through the GA4GH WES API, by callers identified with a bearer token or a GA4GH Passport; every state a run reaches can go to an audit trail; logs stream live and each run records how it was produced. New: a page for a node's data manager, where study and workflow versions are approved or refused, each request is checked, datasets are bound to folders, and each run's outputs are released or withheld, with every decision signed by the node.</p>
         </article>
       </div>
     </div>
@@ -90,19 +90,19 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
               {
                 id: 'hub',
                 label: 'biochef-hub CI + signed Registry',
-                description: 'Reusable GitHub workflow that validates, builds and tests recipes, generates and checks an SBOM, publishes bundles to registry.biochef.app, signs them with cosign, attaches SLSA provenance, and publishes a signed catalogue that the web app verifies.',
+                description: 'Reusable GitHub workflow that validates, builds and tests recipes, records every dependency a build fetches and every licence file, generates and checks an SBOM, publishes bundles to registry.biochef.app, signs them with cosign, attaches SLSA provenance, and publishes a signed catalogue that the web app verifies. Every hour, a check from outside confirms the registry still serves what that catalogue says.',
                 status: 'done'
               },
               {
                 id: 'recipes',
                 label: 'biochef-recipes catalog growth',
-                description: `Expand the public recipe catalogue with more tools, more contributors, and richer metadata. ${catalog.native} of the ${catalog.recipes} recipes also build natively, so the agent can run them outside the browser.`,
+                description: `Expand the public recipe catalogue with more tools, more contributors, and richer metadata. Many tools are now built from their authors' source code, for WebAssembly and natively. ${catalog.native} of the ${catalog.recipes} recipes also build natively, so the agent can run them outside the browser.`,
                 status: 'in-progress'
               },
               {
                 id: 'agent',
                 label: 'Agent mode',
-                description: 'Runtime that executes signed bundles outside the browser, next to the data, with the same provenance guarantees. Working today: optional containerised steps (Apptainer), an optional strict mode that refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, optional bearer-token auth, stoppable runs, live logs, streamed large files and a provenance record per run.',
+                description: "Runtime that executes signed bundles outside the browser, next to the data, with the same provenance guarantees. Working today: containerised steps (Apptainer) with no network, a strict mode that refuses any bundle whose signature, SBOM, SLSA provenance or blob digests do not check out, bearer-token or GA4GH Passport auth, stoppable runs, live logs, streamed large files, an audit trail and a provenance record per run, and a signed page for a node's data manager. Podman and Singularity runners are in development.",
                 status: 'in-progress'
               },
               {
@@ -113,14 +113,20 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
               },
               {
                 id: 'ga4gh',
-                label: 'GA4GH standards and audit in the agent',
-                description: 'The agent speaks GA4GH: runs submitted through the WES API, researchers identified by GA4GH Passports, data fetched by DRS URI from hosts named in advance, plus an audit log of who ran what over which data. Implemented and in review.',
+                label: 'GA4GH standards in the agent',
+                description: 'The agent speaks GA4GH. In the agent today: runs submitted through the WES API, and callers identified by a GA4GH Passport, with each visa checked on its own. In review: data fetched by DRS URI from hosts named in advance.',
+                status: 'in-progress'
+              },
+              {
+                id: 'federation',
+                label: 'Federated studies across nodes',
+                description: "biochef-coordinator stores studies, each node's approvals and jobs, which agents fetch by polling, and relays signed and encrypted documents without reading any job payload or result. On each node, the data manager approves study and workflow versions, and members are identified through LS Login. The coordinator's API is defined, with mock answers for now, and the agent's client for it is in review.",
                 status: 'in-progress'
               },
               {
                 id: 'fl',
-                label: 'Federated learning + server runtimes',
-                description: 'Federated Aggregator + Silo Agents, TES, htsget/refget connectors, MCP gateway, observability. Designed, not yet built.',
+                label: 'TES, federated learning + server runtimes',
+                description: "A TES runner that sends each step to an institutional TES server, and a TES API through which a TRE's own engines send the node a task, are in development. Federated Aggregator + Silo Agents, htsget/refget connectors, MCP gateway and observability are designed, not yet built.",
                 status: 'planned'
               }
             ]}
@@ -257,7 +263,7 @@ const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
           <a class="btn btn-primary text-sm" href="https://doi.org/10.1186/s12859-026-06431-1" target="_blank" rel="noreferrer">Read on BMC Bioinformatics</a>
           <a class="btn btn-secondary text-sm" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC-BY 4.0</a>
         </div>
-        <p class="mt-4 text-xs text-text-tertiary">Open access. BioChef code is released under the MIT License. Registered in bio.tools as <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://bio.tools/biochef" target="_blank" rel="noreferrer">biotools:biochef</a>.</p>
+        <p class="mt-4 text-xs text-text-tertiary">Open access. BioChef code is released under the Apache License 2.0. Registered in bio.tools as <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://bio.tools/biochef" target="_blank" rel="noreferrer">biotools:biochef</a>.</p>
       </article>
 
       <p class="mt-6 max-w-3xl mx-auto text-xs text-text-tertiary leading-relaxed text-center">Funding: BioChef is Work Package 4 of the ELIXIR Commissioned Service on Human Data and Translational Research (HDTR) 2027/28, after HDTR 2024 (WP6, Fed-A-Crate). Also supported by BioData.pt | ELIXIR Portugal, the IEETA strategic project Browser-First Federated Genomics Toolkit, FCT (<a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://doi.org/10.54499/UID/PRR/00127/2025" target="_blank" rel="noreferrer">UID/PRR/00127/2025</a>, <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800" href="https://doi.org/10.54499/2023.14342.CPCA.A1" target="_blank" rel="noreferrer">2023.14342.CPCA.A1</a>) and the European Commission (Genomic Data Infrastructure, grant 101081813).</p>

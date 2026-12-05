@@ -4,6 +4,9 @@ import Hero from '../components/Hero';
 import ArchitecturePreview from '../components/ArchitecturePreview';
 import PillarCards from '../components/PillarCards';
 import SectionHeader from '../components/SectionHeader.astro';
+import { getCatalogStats } from '../utils/catalog';
+
+const catalog = await getCatalogStats();
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const withBase = (path: string) => `${base}/${path.replace(/^\//, '')}`;
@@ -41,7 +44,7 @@ const audiences = [
   title="BioChef · Easy genomics, private by design"
   description="Test genomic workflows in your browser, then run them where your data lives. Open, signed bioinformatics tools."
 >
-  <script type="application/ld+json" slot="head" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "BioChef", "url": "https://biochef.app", "applicationCategory": "ScientificApplication", "operatingSystem": "Web browser", "description": "Open-source web application for building and running genomic data analysis workflows in the browser.", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "codeRepository": "https://github.com/ieeta-pt/biochef-app", "sameAs": ["https://bio.tools/biochef", "https://github.com/ieeta-pt/biochef-app"], "citation": "https://doi.org/10.1186/s12859-026-06431-1", "publisher": {"@type": "Organization", "name": "IEETA, University of Aveiro", "url": "https://www.ieeta.pt"}})} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "BioChef", "url": "https://biochef.app", "applicationCategory": "ScientificApplication", "operatingSystem": "Web browser", "description": "Open-source web application for building and running genomic data analysis workflows in the browser.", "license": "https://www.apache.org/licenses/LICENSE-2.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "codeRepository": "https://github.com/ieeta-pt/biochef-app", "sameAs": ["https://bio.tools/biochef", "https://github.com/ieeta-pt/biochef-app"], "citation": "https://doi.org/10.1186/s12859-026-06431-1", "publisher": {"@type": "Organization", "name": "IEETA, University of Aveiro", "url": "https://www.ieeta.pt"}})} />
 
   <Hero
     client:load
@@ -125,6 +128,12 @@ const audiences = [
           }
         ]}
       />
+      <p class="mt-8 text-center text-sm text-text-secondary">
+        <span class="font-mono text-text">{catalog.recipes}</span> tools ·
+        <span class="font-mono text-text">{catalog.operations}</span> operations ·
+        <span class="font-mono text-text">{catalog.native}</span> with a native build{catalog.types.length > 0 && <> · <span class="font-mono text-text">{catalog.types.length}</span> data types</>}
+        <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 ml-2" href={withBase('/tools')}>See every tool →</a>
+      </p>
     </div>
   </section>
 

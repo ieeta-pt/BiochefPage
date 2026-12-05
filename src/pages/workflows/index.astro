@@ -15,11 +15,13 @@ const catalog = await getCatalogStats();
 const families = [
   { name: 'GTO suite', items: 'sequence · format · genomic · amino acid · info · text', recipes: ['gto'], countOps: true },
   { name: 'Alignment & mapping', items: 'minimap2 · lastz · mummer4/nucmer · ssw · ksw2 · edlib', recipes: ['minimap2', 'lastz', 'mummer4', 'ssw', 'ksw2', 'edlib'] },
+  { name: 'Read simulation & k-mers', items: 'wgsim · dwgsim · yak', recipes: ['wgsim', 'dwgsim', 'yak'] },
   { name: 'Variants & consensus', items: 'bcftools · ivar · viralconsensus', recipes: ['bcftools', 'ivar', 'viralconsensus'] },
   { name: 'BAM/SAM & QC', items: 'samtools view/sort/stats · fastp · samblaster', recipes: ['samtools', 'fastp', 'samblaster'] },
-  { name: 'MSA & phylogenetics', items: 'muscle · kalign · abPOA · fasttree · ASTER · tn93', recipes: ['muscle', 'kalign', 'abpoa', 'fasttree', 'aster', 'tn93'] },
-  { name: 'Genome intervals', items: 'bedtools intersect · cgranges coverage', recipes: ['bedtools', 'cgranges'] },
+  { name: 'MSA & phylogenetics', items: 'muscle · kalign · abPOA · trimAl · fasttree · ASTER · tn93', recipes: ['muscle', 'kalign', 'abpoa', 'trimal', 'fasttree', 'aster', 'tn93'] },
+  { name: 'Genome intervals & tracks', items: 'bedtools intersect · cgranges coverage · kentutils', recipes: ['bedtools', 'cgranges', 'kentutils'] },
   { name: 'Assembly, ORFs & methylation', items: 'fermi-lite assemble · prodigal · modbam2bed', recipes: ['fermilite', 'prodigal', 'modbam2bed'] },
+  { name: 'Embedding', items: 'bhtsne (t-SNE)', recipes: ['bhtsne'] },
   { name: 'Sequence toolkits', items: 'seqtk · gffread — subseq · convert · filter', recipes: ['seqtk', 'gffread'] },
   { name: 'Text, JSON & shell', items: 'gawk · grep · sed · jq · coreutils', recipes: ['gawk', 'grep', 'sed', 'jq', 'coreutils'] }
 ];
@@ -211,8 +213,8 @@ const groupedBy = (key) => {
       </div>
 
       <p class="text-center text-xs text-text-tertiary mt-8">
-        Badges count recipes per family (GTO counts operations); {catalog.operations} operations in all. New recipes are added by the community. Workflows can pipe FASTA, FASTQ, BAM, SAM, CRAM, VCF, BCF, BED, GFF, JSON, LIST and more between tools.
-        <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 ml-1" href="https://biochef.app/" target="_blank" rel="noreferrer">See the full catalogue in the app →</a>
+        Badges count recipes per family (GTO counts operations); {catalog.operations} operations in all. New recipes are added by the community. Workflows pipe {catalog.types.length ? `${catalog.types.length} data types` : 'FASTA, FASTQ, BAM, SAM, CRAM, VCF, BCF, BED, GFF, JSON, LIST and more'} between tools.
+        <a class="text-brand-dark underline underline-offset-2 hover:text-brand-800 ml-1" href={withBase('/tools')}>See every tool and operation →</a>
       </p>
     </div>
   </section>
